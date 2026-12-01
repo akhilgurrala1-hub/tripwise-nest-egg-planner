@@ -173,11 +173,11 @@ export async function generateAiItinerary(
   const ask = (messages: ModelMessage[]) =>
     withFallbacks(
       attempts,
-      async (attempt) => {
+      async (attempt, attemptSignal) => {
         // generateText (not streaming) so gateway errors keep their status and message.
         const result = await generateText({
           maxRetries: 0,
-          ...(abortSignal ? { abortSignal } : {}),
+          abortSignal: attemptSignal,
           model: attempt.model,
           instructions: INSTRUCTIONS,
           messages,

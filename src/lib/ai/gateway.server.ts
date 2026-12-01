@@ -2,8 +2,8 @@
  * Calls to Google's Gemini API through its OpenAI-compatible endpoint, with the
  * project's own key (free tier). Each task tries its model,
  * then other free models, so one busy model or a used-up daily quota doesn't break
- * the feature. Never retried: a cancel, a timeout, a bad key, or running out of
- * paid credit (402).
+ * the feature. A model that hangs is dropped after its own time limit. Never retried: a
+ * cancel, the request's own timeout, a bad key, or running out of paid credit (402).
  */
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
@@ -128,21 +128,38 @@ export const clearResting = () => resting.clear();
 /**
  * Run `call` with each attempt until one succeeds. Throws the most useful error
  * when they all fail: a busy or rate-limited answer only if nothing said more.
+ * Each attempt gets `attemptMs`; after a slow one the quickest model left goes next,
+ * and the last one has whatever time the request has left.
  */
 export async function withFallbacks<T>(
   attempts: AiAttempt[],
-  call: (attempt: AiAttempt) => Promise<T>,
+  call: (attempt: AiAttempt, signal: AbortSignal) => Promise<T>,
   signal?: AbortSignal,
+  attemptMs = 30_000,
 ): Promise<T> {
   let best: unknown = null;
   // Models that just said "busy" or "quota used up" rest for a while instead of being asked again.
   const now = Date.now();
   const ready = attempts.filter((a) => (resting.get(a.label) ?? 0) <= now);
-  for (const attempt of ready.length ? ready : attempts.slice(0, 1)) {
+  const queue = ready.length ? ready : attempts.slice(0, 1);
+  for (let attempt = queue.shift(); attempt; attempt = queue.shift()) {
+    const limit = new AbortController();
+    const timer = queue.length ? setTimeout(() => limit.abort(), attemptMs) : undefined;
+    const stop = () => limit.abort(signal?.reason);
+    if (signal?.aborted) stop();
+    signal?.addEventListener("abort", stop, { once: true });
     try {
-      return await call(attempt);
+      return await call(attempt, limit.signal);
     } catch (err) {
-      if (signal?.aborted || isAbort(err)) throw err;
+      if (signal?.aborted) throw err;
+      if (limit.signal.aborted) {
+        console.error(`AI attempt too slow: ${attempt.label}`);
+        resting.set(attempt.label, Date.now() + QUOTA_REST_MS);
+        queue.sort((a, b) => Number(b.label.includes("lite")) - Number(a.label.includes("lite")));
+        best ??= Object.assign(new Error("The model took too long."), { statusCode: 503 });
+        continue;
+      }
+      if (isAbort(err)) throw err;
       const { status, detail } = aiErrorInfo(err);
       console.error(`AI attempt failed: ${attempt.label}`, status, detail);
       if (status === 429) resting.set(attempt.label, Date.now() + QUOTA_REST_MS);
@@ -153,6 +170,9 @@ export async function withFallbacks<T>(
       const bestStatus = best ? aiErrorInfo(best).status : 0;
       if (!best || ((bestStatus === 429 || bestStatus === 503) && status !== 429 && status !== 503))
         best = err;
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", stop);
     }
   }
   throw best;

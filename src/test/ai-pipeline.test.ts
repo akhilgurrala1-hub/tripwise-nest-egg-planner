@@ -16,7 +16,13 @@ vi.mock("ai", async (orig) => ({
 }));
 
 import { planProblems } from "@/lib/ai-quality";
-import { aiErrorInfo, clearResting, fallbackModels } from "@/lib/ai/gateway.server";
+import {
+  aiErrorInfo,
+  clearResting,
+  fallbackModels,
+  withFallbacks,
+  type AiAttempt,
+} from "@/lib/ai/gateway.server";
 import { DEFAULT_MODEL, effortFor, modelFor } from "@/lib/ai/models.server";
 import { generateAiItinerary, type AiItineraryRequest } from "@/lib/ai/itinerary-ai.server";
 import { runTripChat } from "@/lib/ai/trip-chat.server";
@@ -271,5 +277,65 @@ describe("the Gemini key", () => {
     expect(geminiKey({ GEMINI_API_KEY: ' "abc123" ' })).toBe("abc123");
     expect(geminiKey({ GOOGLE_API_KEY: "xyz" })).toBe("xyz");
     expect(geminiKey({ GEMINI_API_KEY: "  ", LOVABLE_API_KEY: "x" })).toBeNull();
+  });
+});
+
+describe("a model that hangs", () => {
+  beforeEach(() => {
+    clearResting();
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+  const models = (...labels: string[]) => labels.map((label) => ({ label })) as AiAttempt[];
+  const hang = (signal: AbortSignal) =>
+    new Promise<string>((_, reject) =>
+      signal.addEventListener("abort", () => reject(new DOMException("stopped", "AbortError"))),
+    );
+
+  it("is dropped after its own limit, and the quickest model left answers", async () => {
+    const asked: string[] = [];
+    const call = (a: AiAttempt, signal: AbortSignal) => {
+      asked.push(a.label);
+      return a.label === "slow" ? hang(signal) : Promise.resolve(a.label);
+    };
+    expect(await withFallbacks(models("slow", "flash", "flash-lite"), call, undefined, 20)).toBe(
+      "flash-lite",
+    );
+    expect(asked).toEqual(["slow", "flash-lite"]);
+    // It rests, so the next request doesn't wait for it again.
+    asked.length = 0;
+    await withFallbacks(models("slow", "flash"), call, undefined, 20);
+    expect(asked).toEqual(["flash"]);
+  });
+
+  it("the last model has the rest of the request, and a cancel stops everything", async () => {
+    const cancel = new AbortController();
+    const asked: string[] = [];
+    const run = withFallbacks(
+      models("a", "b"),
+      (a, signal) => {
+        asked.push(a.label);
+        return hang(signal);
+      },
+      cancel.signal,
+      10,
+    );
+    const outcome = run.catch((e: Error) => e.name);
+    await new Promise((r) => setTimeout(r, 60));
+    expect(asked).toEqual(["a", "b"]);
+    cancel.abort();
+    expect(await outcome).toBe("AbortError");
+  });
+
+  it("reads as busy when every other model failed too", async () => {
+    const run = withFallbacks(
+      models("a", "b"),
+      (a, signal) =>
+        a.label === "a"
+          ? hang(signal)
+          : Promise.reject(Object.assign(new Error("busy"), { statusCode: 503 })),
+      undefined,
+      10,
+    );
+    await expect(run).rejects.toMatchObject({ statusCode: 503 });
   });
 });

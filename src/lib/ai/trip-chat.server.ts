@@ -143,11 +143,11 @@ export async function runTripChat(
   try {
     const answer = await withFallbacks(
       aiAttempts(apiKey, "chat"),
-      async ({ model, providerOptions }) => {
+      async ({ model, providerOptions }, attemptSignal) => {
         // generateText (not streaming) so gateway errors keep their status and message.
         const result = await generateText({
           maxRetries: 0,
-          ...(abortSignal ? { abortSignal } : {}),
+          abortSignal: attemptSignal,
           model,
           instructions: `${INSTRUCTIONS}\n\n${context}`,
           messages: req.messages,
@@ -158,6 +158,7 @@ export async function runTripChat(
         return result.output;
       },
       abortSignal,
+      15_000,
     );
     return { ok: true, answer };
   } catch (err) {

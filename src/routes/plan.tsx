@@ -10,7 +10,7 @@ import { OriginField } from "@/components/app/plan/OriginField";
 import { StopsPicker } from "@/components/app/plan/StopsPicker";
 import { StylePicker } from "@/components/app/plan/StylePicker";
 import { TripFields } from "@/components/app/plan/TripFields";
-import { TripPreview } from "@/components/app/plan/TripPreview";
+import { EmptyPreview, TripPreview } from "@/components/app/plan/TripPreview";
 import { usePlanForm } from "@/components/app/plan/use-plan-form";
 import { TripTypePicker } from "@/components/app/TripTypePicker";
 import { Button } from "@/components/ui/button";
@@ -175,18 +175,26 @@ function Plan() {
 
         <aside className="hidden lg:block">
           <div className="sticky top-20">
-            <TripPreview
-              form={plan.effective}
-              dest={plan.dest}
-              destLabel={plan.routeText}
-              shape={shape}
-              totals={plan.estimate}
-              inputs={plan.estimateInputs}
-              distance={plan.distance}
-              formId="plan-form"
-              action={action}
-              ready={plan.hasDestination}
-            />
+            {plan.hasDestination ? (
+              <TripPreview
+                form={plan.effective}
+                dest={plan.dest}
+                destLabel={plan.routeText}
+                shape={shape}
+                totals={plan.estimate}
+                inputs={plan.estimateInputs}
+                distance={plan.distance}
+                formId="plan-form"
+                action={action}
+              />
+            ) : (
+              <EmptyPreview
+                form={form}
+                travelers={shape.travelers}
+                formId="plan-form"
+                action={action}
+              />
+            )}
           </div>
         </aside>
       </div>
