@@ -192,7 +192,7 @@ function RoadTripPage() {
 
   return (
     <div>
-      <PageHeader title="Find the stops worth the detour" />
+      <PageHeader title="Stops along the way" />
 
       <div className="page-container mt-6 layout-main-aside">
         <div className="min-w-0 space-y-6">
@@ -553,7 +553,7 @@ function StopCard({
         </div>
         <Button
           size="sm"
-          variant={included ? "outline" : "ink"}
+          variant="outline"
           onClick={() => tripActions.toggleStop(stop)}
           aria-pressed={included}
           aria-label={`${included ? "Remove" : "Add"} ${stop.name}`}

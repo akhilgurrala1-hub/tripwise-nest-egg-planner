@@ -231,7 +231,7 @@ function BudgetPage() {
             <div className="flex items-center justify-between">
               <h2 className="title-display text-title-1">Emergency fund</h2>
               <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                <Lock className="size-3" /> Protected
+                <Lock className="size-3" /> Set aside
               </span>
             </div>
             <p className="mt-2 text-footnote leading-relaxed text-muted-foreground">

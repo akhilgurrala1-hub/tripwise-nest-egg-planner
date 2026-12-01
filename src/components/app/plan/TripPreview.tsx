@@ -49,12 +49,15 @@ export function TripPreview({
   distance,
   formId,
   action = "Plan this trip",
+  ready = true,
   className,
 }: {
   /** The form the Plan trip button submits */
   formId: string;
   /** What that button says */
   action?: string;
+  /** False until a destination is chosen: nothing to picture or price yet */
+  ready?: boolean;
   form: TripSetup;
   dest: DemoDestination;
   destLabel: string;
@@ -107,6 +110,29 @@ export function TripPreview({
         .map((p, i) => ({ ...p, closest: air.closest[i] }))
         .filter((p, i) => p.point && !air.airports[i])
     : [];
+
+  if (!ready)
+    return (
+      <section className={cn("surface-card p-6", className)}>
+        <h2 className="text-headline font-semibold">Your estimate</h2>
+        <p className="mt-2 text-footnote text-muted-foreground">
+          Choose where you&apos;re going and the cost appears here, line by line.
+        </p>
+        <dl className="mt-4 text-footnote">
+          <div className="ledger-row">
+            <dt>Dates</dt>
+            <dd>{formatDateRange(form.startDate, form.endDate)}</dd>
+          </div>
+          <div className="ledger-row">
+            <dt>Travelers</dt>
+            <dd>{shape.travelers}</dd>
+          </div>
+        </dl>
+        <Button type="submit" form={formId} size="lg" loading={planning} className="mt-4 w-full">
+          {planning ? "Working" : action}
+        </Button>
+      </section>
+    );
 
   return (
     <section
@@ -264,13 +290,7 @@ export function TripPreview({
             })}
           </ul>
         </div>
-        <Button
-          type="submit"
-          form={formId}
-          size="lg"
-          loading={planning}
-          className="mt-6 w-full"
-        >
+        <Button type="submit" form={formId} size="lg" loading={planning} className="mt-6 w-full">
           {planning ? "Working" : action}
         </Button>
       </div>

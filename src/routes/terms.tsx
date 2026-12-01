@@ -132,7 +132,10 @@ function TermsPage() {
           (ODbL), driving routes from OSRM and the road-trip map from OpenFreeMap (OpenMapTiles and
           OpenStreetMap data), towns from GeoNames (CC BY), weather from Open-Meteo (CC BY 4.0),
           airports from OurAirports (public domain) and passport data from the Passport Index
-          dataset (MIT). The credits are listed here, linked from the footer of every page.
+          dataset (MIT). The photo on the home page is the Linn Cove Viaduct on the Blue Ridge
+          Parkway by Ashley Knedler (CC0, via Wikimedia Commons). The typeface is Instrument Sans
+          (SIL Open Font License). The credits are listed here, linked from the footer of every
+          page.
         </p>
       </Section>
 

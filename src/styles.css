@@ -521,6 +521,12 @@
     -moz-appearance: textfield;
   }
 
+  /* The picker icon never pushes the date out of a narrow field. */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: 0;
+    padding: 0;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;

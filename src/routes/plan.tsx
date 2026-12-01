@@ -185,6 +185,7 @@ function Plan() {
               distance={plan.distance}
               formId="plan-form"
               action={action}
+              ready={plan.hasDestination}
             />
           </div>
         </aside>

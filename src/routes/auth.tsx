@@ -46,7 +46,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<"" | "confirm" | "reset">("");
 
-  const goNext = () => router.history.push(redirect ?? "/road-trip");
+  const goNext = () => router.history.push(redirect ?? "/dashboard");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +61,7 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}${redirect ?? "/road-trip"}` },
+          options: { emailRedirectTo: `${window.location.origin}${redirect ?? "/dashboard"}` },
         });
         if (error) throw error;
         if (data.session) {

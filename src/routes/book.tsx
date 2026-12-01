@@ -230,7 +230,7 @@ function BookPage() {
             </div>
             <dl className="mt-6 space-y-2 border-t border-border pt-4 text-sm">
               <div className="flex justify-between">
-                <dt className="text-muted-foreground">Booked so far</dt>
+                <dt className="text-muted-foreground">Prices you entered</dt>
                 <dd>
                   <AnimatedMoney value={progress.spent} className="font-medium" />
                   <ApproxMoney usd={progress.spent} className="block text-right text-xs" />
@@ -240,7 +240,12 @@ function BookPage() {
                 <dt className="text-muted-foreground">Budgeted for those</dt>
                 <dd className="tabular">{formatMoney(progress.budgeted)}</dd>
               </div>
-              {progress.booked > 0 && (
+              {progress.unpriced > 0 && (
+                <p className="pt-1 text-xs text-muted-foreground">
+                  {progress.unpriced} booked without a price. Add it to count it as spent.
+                </p>
+              )}
+              {progress.booked > progress.unpriced && (
                 <p
                   className={cn(
                     "pt-1 text-xs",
@@ -535,7 +540,7 @@ function BookingCard({
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
                   {item.links.map((l, li) => (
-                    <Button key={l.label} asChild size="sm" variant={li === 0 ? "ink" : "outline"}>
+                    <Button key={l.label} asChild size="sm" variant="outline">
                       <a {...linkProps(l.url)}>
                         {l.label} <ExternalLink />
                       </a>

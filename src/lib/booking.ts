@@ -487,12 +487,16 @@ export function bookingProgress(items: BookingItem[], records: Record<string, Bo
   const booked = active.filter((i) => records[i.key]?.status === "booked");
   const required = items.filter((i) => !i.optional);
   const requiredBooked = required.filter((i) => records[i.key]?.status === "booked");
-  const spent = booked.reduce((s, i) => s + (records[i.key]?.price ?? i.budget), 0);
-  const budgeted = booked.reduce((s, i) => s + i.budget, 0);
+  // Only prices the traveler entered count as money spent, the same rule Spending uses.
+  const priced = booked.filter((i) => typeof records[i.key]?.price === "number");
+  const spent = priced.reduce((s, i) => s + (records[i.key]?.price ?? 0), 0);
+  const budgeted = priced.reduce((s, i) => s + i.budget, 0);
   const next = active.find((i) => records[i.key]?.status !== "booked") ?? null;
   return {
     total: active.length,
     booked: booked.length,
+    /** Booked, but the price wasn't entered: not counted as spent */
+    unpriced: booked.length - priced.length,
     requiredDone: requiredBooked.length === required.length,
     spent: Math.round(spent * 100) / 100,
     budgeted: Math.round(budgeted * 100) / 100,
