@@ -20,7 +20,9 @@
 | Own stops, share link, calendar, spreadsheet | Verified | Shared copy has no bookings, spending or exact start |
 | Coverage ("what you pay for"), layover advice, print | Verified | Print uses the light palette in dark mode too |
 | Password reset | Limited | Link to new password verified; email delivery untested. Supabase's built-in mailer only reaches the project's team, so travelers need custom SMTP |
-| Contact form | Unverified end to end | Page, errors and migration 0007 tested locally; needs 0007 applied in production |
+| Contact form | Verified | A real message was saved (then removed). Nothing notifies the owner; read them in Supabase |
+| AI limited to travel | Verified | 4 off-topic chats and 2 off-topic plan edits refused with the real model; no model text reached the browser |
+| No secrets in the browser | Verified | Live files, git history and anonymous database access scanned 2026-12-01 |
 | Sign-up, sign-in, save, copy, soft delete, restore, profile | Verified | Throwaway accounts, deleted afterwards |
 | Invite, join, private member view, remove member | Verified | No private field in the member response |
 | Export data, delete account | Verified | Deleted accounts can't sign in |
