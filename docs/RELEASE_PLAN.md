@@ -14,4 +14,4 @@
 | 2 | Fast | LCP <= 2.5s, CLS <= 0.1, interactions <= 200ms (lab) |
 | 3 | BPP walkthrough with an offline fallback | `docs/BPP_DEMO.md` |
 
-Needs the owner: pushing to GitHub, any paid plan, any partner agreement, legal review.
+Needs the owner: any paid plan, any partner agreement, legal review.

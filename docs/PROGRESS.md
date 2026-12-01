@@ -10,4 +10,4 @@ Found by testing signed in, and fixed: the AI planner always timed out when one 
 
 Released: production promoted and migration 0006 applied on 2026-12-01.
 
-Open: push to GitHub `main`; leaked-password protection is off in Supabase; a few accounts can drain the daily app allowance; legal review.
+Open: leaked-password protection is off in Supabase; a few accounts can drain the daily app allowance; legal review.

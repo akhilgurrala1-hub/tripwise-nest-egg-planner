@@ -39,7 +39,7 @@ With the caps, AI and price spend stays at $0 and travelers get estimates instea
 
 ## Deploy and roll back
 
-- Live: `dpl_92NLQAwiAUcTwdJLkgRU2pr6qd1m`, promoted from the CLI on 2026-12-01. **`main` on GitHub is still the old code: push this branch to `main` before anyone merges there, or the next deploy undoes the release.**
+- Live: deployed from GitHub `main` (first release deploy `dpl_CV55r7v6PLSKi3fHyD9iHpzTXZh4`, 2026-12-01). Pushing to `main` deploys to production.
 - Preview: `vercel deploy`. Safe release: `vercel deploy --prod --skip-domain`, test it, `vercel promote <id>`. Only after `bun run check` passes.
 - Code rollback: promote deployment `dpl_4L5CtvBPcYUYy448nMoqdVASyaQu` (commit `ed64641`) in Vercel. Git tag `baseline-2026-12-01`.
 - Migration 0005: drop function `take_usage`, tables `usage_counters` and `usage_limits`, constraint `trips_data_size`. The older app ignores them, so a code rollback needs no database change.
