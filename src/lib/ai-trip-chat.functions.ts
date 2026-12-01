@@ -73,7 +73,7 @@ export const tripChat = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { takeRate } = await import("./rate-limit.server");
-    const limited = takeRate(context.userId, "aiChat");
+    const limited = await takeRate(context, "aiChat");
     if (limited) return { ok: false as const, status: 429, error: limited };
     const [{ runTripChat }, { getRequest }] = await Promise.all([
       import("./ai/trip-chat.server"),

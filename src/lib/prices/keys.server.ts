@@ -75,7 +75,7 @@ export async function checkPriceKeys(
   ): Promise<KeyCheck> => {
     if (!found) return { service, name: null, status: "missing", detail: "No key found" };
     try {
-      const res = await fetcher(url(found.key));
+      const res = await fetcher(url(found.key), { signal: AbortSignal.timeout(10_000) });
       const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.status === 401 || res.status === 403 || typeof body["error"] === "string")
         return {

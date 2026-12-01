@@ -118,6 +118,13 @@ const isAbort = (err: unknown) => {
   return name === "AbortError" || name === "TimeoutError";
 };
 
+const QUOTA_REST_MS = 60_000;
+const BUSY_REST_MS = 15_000;
+/** Until when each model rests (this server instance). */
+const resting = new Map<string, number>();
+/** For tests. */
+export const clearResting = () => resting.clear();
+
 /**
  * Run `call` with each attempt until one succeeds. Throws the most useful error
  * when they all fail: a busy or rate-limited answer only if nothing said more.
@@ -128,13 +135,18 @@ export async function withFallbacks<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   let best: unknown = null;
-  for (const attempt of attempts) {
+  // Models that just said "busy" or "quota used up" rest for a while instead of being asked again.
+  const now = Date.now();
+  const ready = attempts.filter((a) => (resting.get(a.label) ?? 0) <= now);
+  for (const attempt of ready.length ? ready : attempts.slice(0, 1)) {
     try {
       return await call(attempt);
     } catch (err) {
       if (signal?.aborted || isAbort(err)) throw err;
       const { status, detail } = aiErrorInfo(err);
       console.error(`AI attempt failed: ${attempt.label}`, status, detail);
+      if (status === 429) resting.set(attempt.label, Date.now() + QUOTA_REST_MS);
+      if (status === 503) resting.set(attempt.label, Date.now() + BUSY_REST_MS);
       // A bad key or no paid credit: every other model would fail the same way.
       if (status === 401 || status === 402 || status === 403) throw err;
       // Prefer a real reason over "busy" (503) or "quota used up" (429).

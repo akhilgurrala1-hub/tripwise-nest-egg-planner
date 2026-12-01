@@ -1,10 +1,12 @@
 /**
- * Per-account limits on the features that cost money or spend a shared allowance
- * (AI credits, map-service calls, SerpApi searches). Sign-up is instant, so without
- * a limit one account could run up the bill. Normal use never comes close.
- *
- * Counts live in this server instance's memory (a sliding window per account and
- * feature), so they're a guard against runaway use, not an exact meter.
+ * Limits on the features that spend a shared allowance (Gemini's free quota, SerpApi
+ * searches). Sign-up is instant, so without limits one person (or many quick accounts)
+ * could use it all up. Two layers:
+ * - Memory: a sliding window per account in this server instance. Instant and free, so
+ *   a runaway loop never reaches the database.
+ * - Database (`take_usage`, migration 0005): atomic counters shared by every instance, per
+ *   account and for the whole app, with a kill switch per feature. If it can't be reached
+ *   the memory limit still applies, so an outage never takes a feature down by itself.
  */
 
 export interface Limit {
@@ -57,5 +59,57 @@ export function rateLimiter(now: () => number = Date.now) {
 
 const shared = rateLimiter();
 
-/** Count one use of `name` by this account; a message when over the limit, else null. */
-export const takeRate = (user: string, name: LimitName) => shared.take(user, name);
+/** What each answer from `take_usage` means for the traveler. */
+export function usageMessage(reason: string): string | null {
+  switch (reason) {
+    case "user_hour":
+      return "You've used this a lot in the last hour. Try again in about an hour.";
+    case "user_day":
+      return "You've reached today's limit for this. It resets at midnight UTC.";
+    case "app_day":
+      return "Waypoint has used up today's shared allowance for this. It resets at midnight UTC; everything else keeps working.";
+    case "app_month":
+      return "Waypoint has used up this month's shared allowance for this. Everything else keeps working.";
+    case "off":
+      return "This is switched off right now. Everything else keeps working.";
+    default:
+      return null;
+  }
+}
+
+interface UsageCaller {
+  userId: string;
+  supabase: {
+    rpc(
+      fn: "take_usage",
+      args: { p_feature: string; p_units: number },
+    ): PromiseLike<{ data: string | null; error: { message: string } | null }>;
+  };
+}
+
+/** Count a use of `name` by this account; a message when over any limit, else null. */
+export async function takeRate(
+  caller: UsageCaller,
+  name: LimitName,
+  units = 1,
+  memory = shared,
+): Promise<string | null> {
+  const local = memory.take(caller.userId, name);
+  if (local) return local;
+  try {
+    const { data, error } = await caller.supabase.rpc("take_usage", {
+      p_feature: name,
+      p_units: units,
+    });
+    if (error) {
+      console.error(`take_usage(${name}) failed:`, error.message);
+      return null;
+    }
+    const message = usageMessage(data ?? "ok");
+    if (message) console.warn(`usage limit: ${name} ${data}`);
+    return message;
+  } catch (err) {
+    console.error(`take_usage(${name}) unreachable:`, (err as Error)?.message);
+    return null;
+  }
+}

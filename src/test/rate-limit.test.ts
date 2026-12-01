@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { LIMITS, rateLimiter } from "@/lib/rate-limit.server";
+import { LIMITS, rateLimiter, takeRate, usageMessage } from "@/lib/rate-limit.server";
 
 describe("per-account limits on paid features", () => {
   it("allows normal use, then says when to try again", () => {
@@ -30,5 +30,36 @@ describe("per-account limits on paid features", () => {
     expect(LIMITS.aiChat.max).toBeGreaterThanOrEqual(40);
     expect(LIMITS.aiPlan.max).toBeGreaterThanOrEqual(10);
     expect(LIMITS.prices.max).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe("durable limits (database)", () => {
+  const caller = (answer: { data: string | null; error: { message: string } | null } | Error) => ({
+    userId: "u1",
+    supabase: {
+      rpc: async () => {
+        if (answer instanceof Error) throw answer;
+        return answer;
+      },
+    },
+  });
+
+  it("stops at every limit and the kill switch, in plain words", async () => {
+    for (const reason of ["user_hour", "user_day", "app_day", "app_month", "off"]) {
+      const got = await takeRate(caller({ data: reason, error: null }), "aiPlan", 1, rateLimiter());
+      expect(got).toBe(usageMessage(reason));
+      expect(got).toBeTruthy();
+    }
+    expect(
+      await takeRate(caller({ data: "ok", error: null }), "aiPlan", 1, rateLimiter()),
+    ).toBeNull();
+  });
+
+  it("still limits in memory when the database can't be reached", async () => {
+    const memory = rateLimiter(() => 0);
+    const down = caller(new Error("down"));
+    for (let i = 0; i < LIMITS.keyTest.max; i++)
+      expect(await takeRate(down, "keyTest", 1, memory)).toBeNull();
+    expect(await takeRate(down, "keyTest", 1, memory)).toContain("Try again");
   });
 });

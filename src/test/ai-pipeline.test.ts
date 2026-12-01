@@ -16,7 +16,7 @@ vi.mock("ai", async (orig) => ({
 }));
 
 import { planProblems } from "@/lib/ai-quality";
-import { aiErrorInfo, fallbackModels } from "@/lib/ai/gateway.server";
+import { aiErrorInfo, clearResting, fallbackModels } from "@/lib/ai/gateway.server";
 import { DEFAULT_MODEL, effortFor, modelFor } from "@/lib/ai/models.server";
 import { generateAiItinerary, type AiItineraryRequest } from "@/lib/ai/itinerary-ai.server";
 import { runTripChat } from "@/lib/ai/trip-chat.server";
@@ -118,6 +118,7 @@ const REQ: AiItineraryRequest = {
 
 describe("the AI planner's review pass", () => {
   beforeEach(() => {
+    clearResting();
     sdk.answers = [];
     sdk.calls = [];
     vi.stubEnv("GEMINI_API_KEY", "test-key");
@@ -186,6 +187,7 @@ const ANSWER = {
 
 describe("when the AI service fails", () => {
   beforeEach(() => {
+    clearResting();
     sdk.answers = [];
     sdk.calls = [];
     vi.stubEnv("GEMINI_API_KEY", "test-key");

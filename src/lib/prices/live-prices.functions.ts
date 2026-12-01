@@ -45,7 +45,11 @@ export const getLivePrices = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { takeRate } = await import("../rate-limit.server");
-    const limited = takeRate(context.userId, "prices");
+    // The most searches this can spend: one per flight leg and one per city's hotels.
+    const places = Math.max(1, data.cities.length);
+    const searches =
+      (data.includeHotels ? places : 0) + (data.includeFlights ? (places > 1 ? places + 1 : 1) : 0);
+    const limited = await takeRate(context, "prices", Math.max(1, searches));
     if (limited) return { ok: false as const, error: limited };
     const { fetchLivePrices } = await import("./live-prices.server");
     return fetchLivePrices(data);
@@ -68,7 +72,7 @@ export const testPriceKeys = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { takeRate } = await import("../rate-limit.server");
-    const limited = takeRate(context.userId, "keyTest");
+    const limited = await takeRate(context, "keyTest");
     if (limited) throw new Error(limited);
     const { checkPriceKeys } = await import("./keys.server");
     return checkPriceKeys();

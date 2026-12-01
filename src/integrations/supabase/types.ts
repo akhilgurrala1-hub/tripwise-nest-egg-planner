@@ -218,6 +218,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: { trip_id: string; name: string; role: string; updated_at: string }[];
       };
+      take_usage: { Args: { p_feature: string; p_units?: number }; Returns: string };
       revoke_trip_invite: { Args: { p_invite_id: string }; Returns: undefined };
     };
     Enums: {

@@ -58,8 +58,17 @@ const TRAVEL_CLASS = { economy: 1, premium: 2, business: 3, first: 4 } as const;
 
 class PriceError extends Error {}
 
+/** Longest wait for one price lookup. */
+const PRICE_TIMEOUT_MS = 25_000;
+
 async function getJson(url: string, label: string): Promise<Record<string, unknown>> {
-  const res = await fetch(url);
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(PRICE_TIMEOUT_MS) });
+  } catch {
+    // Never retried: a search may already have been counted.
+    throw new PriceError(`${label}: the price service took too long to answer.`);
+  }
   const text = await res.text();
   let body: Record<string, unknown> = {};
   try {

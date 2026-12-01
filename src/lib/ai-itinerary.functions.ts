@@ -38,7 +38,7 @@ export const createAiItinerary = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => inputSchema.parse(data))
   .handler(async ({ data, context }) => {
     const { takeRate } = await import("./rate-limit.server");
-    const limited = takeRate(context.userId, "aiPlan");
+    const limited = await takeRate(context, "aiPlan");
     if (limited) return { ok: false as const, status: 429, error: limited };
     const [{ generateAiItinerary }, { getRequest }] = await Promise.all([
       import("./ai/itinerary-ai.server"),

@@ -135,8 +135,19 @@ export async function cachedLookup<T>(
 ): Promise<Cached<T>> {
   const hit = await cache.get<T>(key).catch(() => null);
   if (hit) return { ...hit, hit: true };
-  const value = await load();
-  const savedAt = now();
-  await cache.set(key, value, ttlMs).catch(() => undefined);
-  return { value, savedAt, hit: false };
+  // The same search already on its way (a double press, two people at once) is shared.
+  let pending = inFlight.get(cache);
+  if (!pending) inFlight.set(cache, (pending = new Map()));
+  const running = pending.get(key) as Promise<Cached<T>> | undefined;
+  if (running) return running;
+  const job = (async () => {
+    const value = await load();
+    const savedAt = now();
+    await cache.set(key, value, ttlMs).catch(() => undefined);
+    return { value, savedAt, hit: false };
+  })().finally(() => pending.delete(key));
+  pending.set(key, job);
+  return job;
 }
+
+const inFlight = new WeakMap<PriceCache, Map<string, Promise<unknown>>>();
