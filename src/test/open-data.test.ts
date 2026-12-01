@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+import { fetchRestaurants, OVERPASS_URLS } from "@/lib/live/open-data";
 
 describe("thumbAt only asks Wikimedia for widths it serves", () => {
   const url =
@@ -10,5 +12,27 @@ describe("thumbAt only asks Wikimedia for widths it serves", () => {
     expect(thumbAt(url, 500)).toContain("/500px-");
     expect(thumbAt(url, 5000)).toContain("/1920px-");
     expect(thumbAt(url, 100)).toContain("/250px-");
+  });
+});
+
+describe("a restaurant server that hangs", () => {
+  it("is given up on and the next one is asked", async () => {
+    const quick = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      const c = new AbortController();
+      setTimeout(() => c.abort(new DOMException("slow", "TimeoutError")), 10);
+      return c.signal;
+    });
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => {
+      asked.push(url);
+      if (asked.length > 1) return Promise.resolve(new Response(JSON.stringify({ elements: [] })));
+      return new Promise((_, reject) =>
+        init.signal!.addEventListener("abort", () => reject(init.signal!.reason as Error)),
+      );
+    });
+    await expect(fetchRestaurants({ lat: 41.9, lon: 12.5 }, "Rome")).resolves.toEqual([]);
+    expect(asked).toEqual(OVERPASS_URLS);
+    quick.mockRestore();
+    vi.unstubAllGlobals();
   });
 });
