@@ -11,7 +11,14 @@ import { DestinationCard } from "@/components/app/DestinationIntro";
 import { TripReady } from "@/components/app/TripReady";
 import { WeatherCard } from "@/components/app/Weather";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, CATEGORY_LABELS, SAVING_TITLES, formatMoney } from "@/lib/budget";
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  SAVING_TITLES,
+  formatMoney,
+  formatExact,
+  hasCents,
+} from "@/lib/budget";
 import { formatCalendarDate, todayIso } from "@/lib/dates";
 import { spendCategoriesFor, spendingSummary } from "@/lib/spending";
 import { tripActions, useTrip } from "@/lib/trip-store";
@@ -73,7 +80,11 @@ function Dashboard() {
                   )}
                 >
                   {totals.overBudget ? "−" : ""}
-                  <AnimatedMoney value={Math.abs(totals.remaining)} intro />
+                  <AnimatedMoney
+                    value={Math.abs(totals.remaining)}
+                    cents={hasCents(totals.remaining)}
+                    intro
+                  />
                 </p>
                 <ApproxMoney
                   usd={Math.abs(totals.remaining)}
@@ -81,10 +92,10 @@ function Dashboard() {
                   className="mt-1 block text-sm"
                 />
                 <p className="tabular mt-4 text-sm text-muted-foreground">
-                  {formatMoney(totals.planned)} planned of {formatMoney(totals.spendable)}
+                  {formatExact(totals.planned)} planned of {formatExact(totals.spendable)}
                   <span className="px-2 text-border">/</span>
                   <Lock className="mr-1 inline size-3 -translate-y-px" />
-                  {formatMoney(totals.emergencyFund)} emergency fund
+                  {formatExact(totals.emergencyFund)} emergency fund
                 </p>
               </div>
               <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm sm:text-right">

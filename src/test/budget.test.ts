@@ -10,6 +10,8 @@ import {
   tripShape,
   withSaving,
   type BudgetInputs,
+  formatExact,
+  hasCents,
 } from "@/lib/budget";
 import { DESTINATIONS } from "@/lib/demo-data";
 
@@ -230,5 +232,13 @@ describe("spendable money", () => {
     const t = calculateBudget(empty, trip, 1000, 200);
     expect(t.spendable).toBe(800);
     expect(t.remaining).toBe(800);
+  });
+});
+
+describe("formatExact", () => {
+  it("shows cents only when there are any", () => {
+    expect([formatExact(250), formatExact(249.5)]).toEqual(["$250", "$249.50"]);
+    expect(hasCents(0.1 + 0.2)).toBe(true);
+    expect(hasCents(1550.9999999)).toBe(false);
   });
 });

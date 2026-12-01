@@ -526,6 +526,12 @@
     margin-left: 0;
     padding: 0;
   }
+  /* On a phone, tapping the field opens the picker; the date keeps the room. */
+  @media (width < 640px) {
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      display: none;
+    }
+  }
 
   :focus-visible {
     outline: 2px solid var(--color-ring);

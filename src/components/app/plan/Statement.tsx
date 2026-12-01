@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { CATEGORY_COLOR_VAR } from "@/components/app/bits";
 import { formatDateRange } from "@/components/app/TripHeader";
 import { bookingPlan } from "@/lib/booking";
-import { CATEGORY_LABELS, categoriesFor, formatMoney } from "@/lib/budget";
+import { CATEGORY_LABELS, categoriesFor, formatExact, formatMoney } from "@/lib/budget";
 import { clock, scheduleDay } from "@/lib/itinerary-schedule";
 import { useTrip } from "@/lib/trip-store";
 
@@ -52,26 +52,26 @@ export function Statement() {
                     />
                     {CATEGORY_LABELS[x.c]}
                   </dt>
-                  <dd>{formatMoney(x.v)}</dd>
+                  <dd>{formatExact(x.v)}</dd>
                 </div>
               ))}
               <div className={`ledger-row border-t-foreground ${strong}`}>
                 <dt>Planned</dt>
-                <dd>{formatMoney(totals.planned)}</dd>
+                <dd>{formatExact(totals.planned)}</dd>
               </div>
               <div className="ledger-row">
                 <dt>Emergency fund, left alone</dt>
-                <dd>{formatMoney(totals.emergencyFund)}</dd>
+                <dd>{formatExact(totals.emergencyFund)}</dd>
               </div>
               <div className={`ledger-row ${strong}`}>
                 <dt>{totals.overBudget ? "Over budget" : "Left to spend"}</dt>
                 <dd className={totals.overBudget ? "text-destructive" : undefined}>
-                  {formatMoney(Math.abs(totals.remaining))}
+                  {formatExact(Math.abs(totals.remaining))}
                 </dd>
               </div>
               <div className="ledger-row border-t-foreground">
                 <dt>Total budget</dt>
-                <dd>{formatMoney(trip.setup.totalBudget)}</dd>
+                <dd>{formatExact(trip.setup.totalBudget)}</dd>
               </div>
             </dl>
             <Link to="/budget" className="link-chevron mt-4 inline-flex min-h-11 items-center">

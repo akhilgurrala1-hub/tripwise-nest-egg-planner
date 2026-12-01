@@ -759,6 +759,15 @@ const money = (cents: boolean) =>
 let wholeDollars: Intl.NumberFormat | null = null;
 let withCents: Intl.NumberFormat | null = null;
 
+/** Cents only when there are any: for figures shown together, so they add up as displayed. */
+export function formatExact(n: number): string {
+  return formatMoney(n, { cents: hasCents(n) });
+}
+
+export function hasCents(n: number): boolean {
+  return Math.round(n * 100) % 100 !== 0;
+}
+
 export function formatMoney(n: number, opts: { cents?: boolean } = {}): string {
   const f = opts.cents ? (withCents ??= money(true)) : (wholeDollars ??= money(false));
   return f.format(Number.isFinite(n) ? n : 0);

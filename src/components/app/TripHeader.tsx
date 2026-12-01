@@ -99,11 +99,20 @@ export function PageHeader({
   );
 }
 
-/** The destination as a small photograph beside the title; nothing at all when there isn't one. */
+/** The destination as a small photograph beside the title; its place is held so nothing shifts. */
 function PlacePhoto() {
   const { trip, dest } = useTrip();
   const photo = useDestinationSummary(dest, trip.setup.origin).data;
-  if (!photo?.image) return null;
+  const Icon = TRIP_ICONS[trip.setup.tripType];
+  if (!photo?.image)
+    return (
+      <span
+        aria-hidden
+        className="grid size-16 shrink-0 place-items-center rounded-2xl bg-muted text-muted-foreground sm:size-20"
+      >
+        <Icon className="size-6" strokeWidth={1.5} />
+      </span>
+    );
   return (
     <Photo
       src={thumbAt(photo.image, 250)}

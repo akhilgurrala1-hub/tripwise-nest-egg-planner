@@ -34,9 +34,10 @@ export function PlaceInput({
   const debounced = useDebouncedValue(value);
 
   const q = useQuery({ ...geocodeQuery(debounced), enabled: open && debounced.trim().length >= 2 });
-  const options = (q.data ?? []).filter(
-    (p) => p.label.toLowerCase() !== value.trim().toLowerCase(),
-  );
+  // The exact match stays first ("Paris, France" before a Paris district), unless it's all there is.
+  const found = q.data ?? [];
+  const options =
+    found.length === 1 && found[0]?.label.toLowerCase() === value.trim().toLowerCase() ? [] : found;
   const show = open && value.trim().length >= 2 && (options.length > 0 || q.isFetching);
 
   const pick = (place: GeoPlace) => {

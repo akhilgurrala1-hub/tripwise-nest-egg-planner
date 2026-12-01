@@ -33,6 +33,7 @@ import {
   stopCost,
   type BudgetInputs,
   type Category,
+  hasCents,
 } from "@/lib/budget";
 import { TRANSPORT_MODES, isDrivingMode } from "@/lib/demo-data";
 import { itineraryActivityCost } from "@/lib/itinerary";
@@ -293,7 +294,7 @@ function Stat({
           tone === "danger" && "text-destructive",
         )}
       >
-        <AnimatedMoney value={value} />
+        <AnimatedMoney value={value} cents={hasCents(value)} />
       </dd>
     </div>
   );
@@ -626,7 +627,7 @@ function CategoryRow({ cat }: { cat: Category }) {
           </div>
           <div className="mr-1 text-right">
             <p className="text-sm font-medium">
-              <AnimatedMoney value={amount} cents={amount % 1 !== 0 && amount < 100} />
+              <AnimatedMoney value={amount} cents={hasCents(amount)} />
             </p>
             <p className="tabular text-micro font-normal text-muted-foreground">
               {Math.round(share)}%

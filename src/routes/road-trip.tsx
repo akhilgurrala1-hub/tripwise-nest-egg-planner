@@ -586,13 +586,21 @@ function RouteMap({
   stops: RouteStop[];
   includedIds: Set<string>;
 }) {
+  // Dots keep at least 24px apart so each can be tapped; the sketch isn't to scale.
+  let last = 0;
+  const tops = new Map(
+    [...stops]
+      .sort((a, b) => a.position - b.position)
+      .map((s) => [s.id, (last = Math.max(s.position * 296, last + 28))] as const),
+  );
+  const height = Math.max(320, last + 56);
   return (
     <section className="surface-card p-6">
       <div className="flex items-center justify-between">
         <h2 className="title-display text-title-1">Route sketch</h2>
         <SourceNote label="Not to scale" />
       </div>
-      <div className="relative mt-4 ml-4 h-80">
+      <div className="relative mt-4 ml-4" style={{ height }}>
         <span
           className="absolute top-2 bottom-2 left-[7px] w-0.5 rounded-full bg-primary"
           aria-hidden
@@ -614,8 +622,8 @@ function RouteMap({
                   .getElementById(`stop-${s.id}`)
                   ?.scrollIntoView({ behavior: "smooth", block: "center" })
               }
-              className="group absolute left-0 flex items-center gap-2"
-              style={{ top: `calc(${s.position * 100}% - 6px)` }}
+              className="group absolute left-0 flex min-h-6 min-w-6 items-center gap-2"
+              style={{ top: tops.get(s.id) ?? 0 }}
               title={s.name}
             >
               <span

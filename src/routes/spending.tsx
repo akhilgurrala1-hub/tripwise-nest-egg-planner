@@ -15,7 +15,7 @@ import { AnimatedMoney, stagger } from "@/components/app/motion";
 import { PageHeader } from "@/components/app/TripHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { formatMoney } from "@/lib/budget";
+import { formatExact, formatMoney, hasCents } from "@/lib/budget";
 import { formatCalendarDate, todayIso } from "@/lib/dates";
 import { currencyForCountry } from "@/lib/locale";
 import { useLocale, useUsdRate } from "@/lib/live/use-locale";
@@ -202,7 +202,7 @@ function SummaryCard() {
           </p>
           <p className={cn("money-display mt-2 text-display", s.over && "text-destructive")}>
             {s.over ? "−" : ""}
-            <AnimatedMoney value={Math.abs(s.left)} />
+            <AnimatedMoney value={Math.abs(s.left)} cents={hasCents(s.left)} />
           </p>
           <ApproxMoney
             usd={Math.abs(s.left)}
@@ -210,10 +210,10 @@ function SummaryCard() {
             className="mt-1 block text-sm"
           />
           <p className="tabular mt-4 text-sm text-muted-foreground">
-            {formatMoney(s.spent)} spent of {formatMoney(s.spendable)}
+            {formatExact(s.spent)} spent of {formatExact(s.spendable)}
             <span className="px-2 text-border">/</span>
             <Lock className="mr-1 inline size-3 -translate-y-px" />
-            {formatMoney(s.emergencyFund)} emergency fund kept separate
+            {formatExact(s.emergencyFund)} emergency fund kept separate
           </p>
         </div>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-4 text-sm sm:text-right">
@@ -238,7 +238,7 @@ function SummaryCard() {
             <>
               <div>
                 <dt className="text-muted-foreground">Planned</dt>
-                <dd className="tabular mt-1 text-base font-medium">{formatMoney(s.planned)}</dd>
+                <dd className="tabular mt-1 text-base font-medium">{formatExact(s.planned)}</dd>
               </div>
               <div>
                 <dt className="text-muted-foreground">{s.phase === "after" ? "Trip" : "Starts"}</dt>
@@ -289,14 +289,14 @@ function CategoryCard() {
                   {c.label}
                 </span>
                 <span className="tabular text-muted-foreground">
-                  <span className="font-medium text-foreground">{formatMoney(c.spent)}</span> of{" "}
-                  {formatMoney(c.planned)}
+                  <span className="font-medium text-foreground">{formatExact(c.spent)}</span> of{" "}
+                  {formatExact(c.planned)}
                 </span>
               </div>
               <div
                 className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
                 role="img"
-                aria-label={`${c.label}: ${formatMoney(c.spent)} of ${formatMoney(c.planned)} spent`}
+                aria-label={`${c.label}: ${formatExact(c.spent)} of ${formatExact(c.planned)} spent`}
               >
                 <span
                   className="block h-full rounded-full transition-[width] spring-smooth"
@@ -312,7 +312,7 @@ function CategoryCard() {
                   c.over ? "text-destructive" : "text-muted-foreground",
                 )}
               >
-                {c.over ? `${formatMoney(-c.left)} over` : `${formatMoney(c.left)} left`}
+                {c.over ? `${formatExact(-c.left)} over` : `${formatExact(c.left)} left`}
               </p>
             </li>
           );

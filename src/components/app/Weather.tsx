@@ -95,7 +95,11 @@ export function WeatherCard({ className }: { className?: string }) {
 
       {w.status === "loading" && (
         // The forecast's own shape while it loads, so nothing jumps when it arrives.
-        <div className="mt-4 flex gap-2" role="status" aria-label="Checking the forecast">
+        <div
+          className="mt-4 flex gap-2 overflow-hidden"
+          role="status"
+          aria-label="Checking the forecast"
+        >
           {Array.from({ length: 5 }, (_, i) => (
             <Skeleton key={i} className="h-32 w-24 shrink-0 rounded-2xl" />
           ))}
