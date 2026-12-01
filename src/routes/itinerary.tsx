@@ -198,7 +198,6 @@ function ItineraryPage() {
 
           {trip.roadTrip.includedStops.length > 0 && <DriveStops />}
 
-          {itin && <WetDaysNote dates={itin.days.map((d) => d.date)} weather={weather.byDate} />}
 
           {!itin || itin.days.length === 0 ? (
             <div className="surface-card p-8 text-center">
@@ -265,6 +264,7 @@ function ItineraryPage() {
             </section>
           )}
           <PlanCosts />
+          {itin && <WetDaysNote dates={itin.days.map((d) => d.date)} weather={weather.byDate} />}
           {itin && itin.tips.length > 0 && (
             <section className="surface-card p-6">
               <h2 className="title-display text-title-1">Tips</h2>
