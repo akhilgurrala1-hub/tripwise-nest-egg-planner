@@ -198,7 +198,6 @@ function ItineraryPage() {
 
           {trip.roadTrip.includedStops.length > 0 && <DriveStops />}
 
-
           {!itin || itin.days.length === 0 ? (
             <div className="surface-card p-8 text-center">
               <p className="text-headline font-semibold">No itinerary yet</p>
