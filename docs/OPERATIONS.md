@@ -13,16 +13,18 @@
 
 Open-Meteo's free tier is for non-commercial use, and Vercel's Hobby plan is too: earning money (partners included) needs both reviewed first.
 
-## Usage limits (migration 0005, table `usage_limits`)
+## Usage limits (migrations 0005, 0008 and 0009, table `usage_limits`)
 
-| Feature | Account/hour | Account/day | App/day | App/month |
-|---|---|---|---|---|
-| AI plan | 60 | 120 | 400 | 8,000 |
-| AI chat | 80 | 240 | 900 | 18,000 |
-| Price searches | 20 | 30 | 60 | 200 |
-| Key test | 10 | 20 | 100 | 1,000 |
+| Feature | Account/hour | Account/day (first day) | Account/month | App/day | App/month |
+|---|---|---|---|---|---|
+| AI plan | 60 | 60 (45) | 600 | 400 | 8,000 |
+| AI chat | 80 | 100 (60) | 1,500 | 900 | 18,000 |
+| Price searches | 20 | 15 (12) | 40 | 60 | 200 |
+| Key test | 10 | 10 (5) | 60 | 100 | 1,000 |
 
-Kill switch: `UPDATE usage_limits SET enabled = false WHERE feature = 'aiPlan';` Counters hold a hashed account id and a count, and account rows are removed after about two days. Known limit: a few signed-in accounts could use up the app's daily allowance for everyone.
+One network, and all accounts under a day old together, can each use at most half of the app's day and month (`shared_part`). For a class or event on one Wi-Fi, raise it for the day: `UPDATE usage_limits SET shared_part = 1;` then set it back to 0.5.
+
+Kill switch: `UPDATE usage_limits SET enabled = false WHERE feature = 'aiPlan';` Only the server can count a use (`count_usage`, service role). Counters hold keyed or hashed account and network ids and a number, removed after about a month. Known limit: several accounts over a day old, on more than one network, could still use up a day together; travelers then get estimates and Waypoint's own planner.
 
 ## Cost model
 
@@ -42,5 +44,6 @@ With the caps, AI and price spend stays at $0 and travelers get estimates instea
 - Live: deployed from GitHub `main` (first release deploy `dpl_CV55r7v6PLSKi3fHyD9iHpzTXZh4`, 2026-12-01). Pushing to `main` deploys to production.
 - Preview: `vercel deploy`. Safe release: `vercel deploy --prod --skip-domain`, test it, `vercel promote <id>`. Only after `bun run check` passes.
 - Code rollback: promote deployment `dpl_4L5CtvBPcYUYy448nMoqdVASyaQu` (commit `ed64641`) in Vercel. Git tag `baseline-2026-12-01`.
+- Migrations 0008 and 0009: to run an app from before them, `GRANT EXECUTE ON FUNCTION take_usage(text, integer) TO authenticated;` (without it the older app falls back to its in-memory limits).
 - Migration 0005: drop function `take_usage`, tables `usage_counters` and `usage_limits`, constraint `trips_data_size`. The older app ignores them, so a code rollback needs no database change.
 - Migration 0007 (`contact_messages`, applied 2026-12-01; read messages in the Supabase table editor, nothing notifies you). Migration 0006 (applied 2026-12-01): re-run `strip_private_trip` from 0004.
