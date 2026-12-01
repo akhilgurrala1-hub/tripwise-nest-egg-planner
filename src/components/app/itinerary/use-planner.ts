@@ -220,7 +220,10 @@ export function usePlanner() {
       guided: (guide?.sights.length ?? 0) + (guide?.restaurants.length ?? 0),
       tips: guide?.tips ?? [],
     };
-    if (found.sights.length + found.restaurants.length > 0) openCache.set(cacheKey, found);
+    // A lookup that failed is tried again next time instead of being remembered as "nothing there".
+    const complete = sights?.status !== "rejected" && restaurants?.status !== "rejected";
+    if (complete && found.sights.length + found.restaurants.length > 0)
+      openCache.set(cacheKey, found);
     return found;
   };
 

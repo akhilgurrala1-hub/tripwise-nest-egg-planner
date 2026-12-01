@@ -439,6 +439,9 @@ export function parseRestaurants(body: unknown, near: string, at?: GeoPoint | nu
     .map(({ p: { _score, ...p } }) => p);
 }
 
+/** Longest one restaurant server may take, so a stuck one never costs the whole plan. */
+const OVERPASS_MS = 9_000;
+
 /**
  * Restaurants worth a meal near the center, from OpenStreetMap: notable ones
  * (with a Wikipedia entry) within 3 km, well-documented independents within 2 km
@@ -452,11 +455,12 @@ export async function fetchRestaurants(
   const a = `${at.lat},${at.lon}`;
   const query = `[out:json][timeout:20];(nwr(around:3000,${a})["amenity"="restaurant"]["name"]["wikidata"];nwr(around:2000,${a})["amenity"="restaurant"]["name"]["website"][!"brand"];nwr(around:800,${a})["amenity"="restaurant"]["name"][!"brand"];);out center 200;`;
   for (const url of OVERPASS_URLS) {
+    const limit = AbortSignal.timeout(OVERPASS_MS);
     try {
       const res = await fetch(url, {
         method: "POST",
         body: new URLSearchParams({ data: query }),
-        ...(signal ? { signal } : {}),
+        signal: signal ? AbortSignal.any([signal, limit]) : limit,
       });
       if (res.ok) return parseRestaurants(await res.json(), near, at);
     } catch (e) {
