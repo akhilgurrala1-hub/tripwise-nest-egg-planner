@@ -75,7 +75,13 @@ function AuthPage() {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
         });
-        if (error) throw error;
+        // The mailer refuses some addresses and has an hourly limit: say what to do instead.
+        if (error)
+          throw new Error(
+            error.status === 429
+              ? "Too many reset emails right now. Try again in an hour."
+              : "We couldn't email that address. Check it, or use the Contact page and we'll help.",
+          );
         setSent("reset");
       }
     } catch (err) {

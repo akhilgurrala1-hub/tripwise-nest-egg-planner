@@ -211,6 +211,10 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      add_contact_message: {
+        Args: { p_topic: string; p_name: string; p_email: string; p_message: string };
+        Returns: string;
+      };
       accept_trip_invite: { Args: { p_token: string; p_nickname?: string }; Returns: string };
       create_trip_invite: { Args: { p_trip_id: string; p_role?: string }; Returns: string };
       get_shared_trip: { Args: { p_trip_id: string }; Returns: Json };

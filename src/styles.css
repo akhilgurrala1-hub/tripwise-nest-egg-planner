@@ -31,7 +31,13 @@
   line-gap-override: 0%;
 }
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark {
+  @media not print {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /*
  * Waypoint design system: a trip statement. See docs/design/language.md.
@@ -393,67 +399,70 @@
   --brand-foreground: #ffffff;
   --brand-deep: #1d4537;
 }
-.dark {
-  color-scheme: dark;
-  --background: #101714;
-  --foreground: #eef2ef;
-  --card: #17201c;
-  --card-foreground: #eef2ef;
-  --popover: #1f2a25;
-  --popover-foreground: #eef2ef;
-  --primary: #8fc7ae;
-  --primary-deep: #b3dcc9;
-  --primary-foreground: #101714;
-  --secondary: #1f2a25;
-  --secondary-foreground: #eef2ef;
-  --muted: #1f2a25;
-  --muted-foreground: #a7b3ac;
-  --accent: #28352f;
-  --accent-foreground: #eef2ef;
-  --fill: rgb(238 242 239 / 0.07);
-  --gold: #d9b45c;
-  --success: #8cc7a1;
-  --success-soft: #1f3327;
-  --shield: #cfd8d3;
-  --shield-soft: #1f2a25;
-  --shield-foreground: #101714;
-  --destructive: #f08a98;
-  --destructive-foreground: #101714;
-  --destructive-soft: #35191f;
-  --border: rgb(238 242 239 / 0.17);
-  --separator: rgb(238 242 239 / 0.12);
-  --input: #69756f;
-  --ring: #8fc7ae;
-  --ink: #eef2ef;
-  --ink-foreground: #101714;
+/* Paper is white: printing always uses the light palette. */
+@media not print {
+  .dark {
+    color-scheme: dark;
+    --background: #101714;
+    --foreground: #eef2ef;
+    --card: #17201c;
+    --card-foreground: #eef2ef;
+    --popover: #1f2a25;
+    --popover-foreground: #eef2ef;
+    --primary: #8fc7ae;
+    --primary-deep: #b3dcc9;
+    --primary-foreground: #101714;
+    --secondary: #1f2a25;
+    --secondary-foreground: #eef2ef;
+    --muted: #1f2a25;
+    --muted-foreground: #a7b3ac;
+    --accent: #28352f;
+    --accent-foreground: #eef2ef;
+    --fill: rgb(238 242 239 / 0.07);
+    --gold: #d9b45c;
+    --success: #8cc7a1;
+    --success-soft: #1f3327;
+    --shield: #cfd8d3;
+    --shield-soft: #1f2a25;
+    --shield-foreground: #101714;
+    --destructive: #f08a98;
+    --destructive-foreground: #101714;
+    --destructive-soft: #35191f;
+    --border: rgb(238 242 239 / 0.17);
+    --separator: rgb(238 242 239 / 0.12);
+    --input: #69756f;
+    --ring: #8fc7ae;
+    --ink: #eef2ef;
+    --ink-foreground: #101714;
 
-  --style-budget: oklch(0.76 0.09 160);
-  --style-comfort: oklch(0.76 0.09 240);
-  --style-luxury: oklch(0.76 0.1 320);
+    --style-budget: oklch(0.76 0.09 160);
+    --style-comfort: oklch(0.76 0.09 240);
+    --style-luxury: oklch(0.76 0.1 320);
 
-  --trip-road: oklch(0.76 0.09 165);
-  --trip-flight: oklch(0.76 0.1 245);
-  --trip-cruise: oklch(0.76 0.09 210);
-  --trip-rail: oklch(0.76 0.1 320);
-  --trip-home: oklch(0.8 0.11 85);
+    --trip-road: oklch(0.76 0.09 165);
+    --trip-flight: oklch(0.76 0.1 245);
+    --trip-cruise: oklch(0.76 0.09 210);
+    --trip-rail: oklch(0.76 0.1 320);
+    --trip-home: oklch(0.8 0.11 85);
 
-  --cat-gas: oklch(0.72 0.11 80);
-  --cat-food: oklch(0.83 0.12 92);
-  --cat-water: oklch(0.76 0.08 225);
-  --cat-accommodations: oklch(0.68 0.08 168);
-  --cat-parking: oklch(0.64 0.02 170);
-  --cat-tolls: oklch(0.7 0.1 345);
-  --cat-taxes: oklch(0.6 0.01 170);
-  --cat-activities: oklch(0.74 0.11 150);
-  --cat-misc: oklch(0.5 0.012 170);
-  --cat-transportation: oklch(0.7 0.1 250);
-  --cat-snacks: oklch(0.74 0.1 330);
-  --cat-stops: oklch(0.76 0.11 125);
-  --cat-cruise: oklch(0.72 0.09 210);
+    --cat-gas: oklch(0.72 0.11 80);
+    --cat-food: oklch(0.83 0.12 92);
+    --cat-water: oklch(0.76 0.08 225);
+    --cat-accommodations: oklch(0.68 0.08 168);
+    --cat-parking: oklch(0.64 0.02 170);
+    --cat-tolls: oklch(0.7 0.1 345);
+    --cat-taxes: oklch(0.6 0.01 170);
+    --cat-activities: oklch(0.74 0.11 150);
+    --cat-misc: oklch(0.5 0.012 170);
+    --cat-transportation: oklch(0.7 0.1 250);
+    --cat-snacks: oklch(0.74 0.1 330);
+    --cat-stops: oklch(0.76 0.11 125);
+    --cat-cruise: oklch(0.72 0.09 210);
 
-  --shadow-lift-value: 0 16px 40px -12px rgb(0 0 0 / 0.7);
-  --brand: #2f6f59;
-  --brand-deep: #3a7a64;
+    --shadow-lift-value: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    --brand: #2f6f59;
+    --brand-deep: #3a7a64;
+  }
 }
 
 @layer base {
@@ -943,6 +952,8 @@
     --separator: rgb(23 35 31 / 0.45);
     --border: rgb(23 35 31 / 0.6);
   }
+}
+@media screen and (prefers-contrast: more) {
   .dark {
     --muted-foreground: #d3dcd7;
     --separator: rgb(238 242 239 / 0.45);

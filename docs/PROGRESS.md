@@ -10,4 +10,6 @@ Found by testing signed in, and fixed: the AI planner always timed out when one 
 
 Released: production promoted and migration 0006 applied on 2026-12-01.
 
-Open: leaked-password protection is off in Supabase; a few accounts can drain the daily app allowance; legal review.
+Not released yet (local commits): Contact page with form (needs migration 0007), readable printing in dark mode, reset lands on the trip and clears its tokens from the address bar.
+
+Open: custom SMTP so reset emails reach travelers; leaked-password protection is off in Supabase; a few accounts can drain the daily app allowance; legal review.

@@ -43,4 +43,4 @@ With the caps, AI and price spend stays at $0 and travelers get estimates instea
 - Preview: `vercel deploy`. Safe release: `vercel deploy --prod --skip-domain`, test it, `vercel promote <id>`. Only after `bun run check` passes.
 - Code rollback: promote deployment `dpl_4L5CtvBPcYUYy448nMoqdVASyaQu` (commit `ed64641`) in Vercel. Git tag `baseline-2026-12-01`.
 - Migration 0005: drop function `take_usage`, tables `usage_counters` and `usage_limits`, constraint `trips_data_size`. The older app ignores them, so a code rollback needs no database change.
-- Migration 0006 (applied 2026-12-01): re-run `strip_private_trip` from 0004.
+- Migration 0007 (`contact_messages`, NOT applied: apply it before releasing the Contact page; read messages in the Supabase table editor, nothing notifies you). Migration 0006 (applied 2026-12-01): re-run `strip_private_trip` from 0004.

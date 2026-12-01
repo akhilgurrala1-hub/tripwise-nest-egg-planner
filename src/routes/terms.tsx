@@ -184,7 +184,11 @@ function TermsPage() {
 
       <Section title="12. Contact">
         <p>
-          Questions about these terms: <ContactEmail />.
+          Questions about these terms: use the{" "}
+          <Link to="/contact" className="text-primary underline underline-offset-2">
+            Contact page
+          </Link>{" "}
+          or write to <ContactEmail />.
         </p>
       </Section>
     </LegalPage>

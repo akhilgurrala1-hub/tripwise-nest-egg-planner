@@ -31,7 +31,10 @@ function ResetPassword() {
   useEffect(() => {
     if (window.location.hash.includes("type=recovery")) setReady(true);
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") setReady(true);
+      if (event !== "PASSWORD_RECOVERY") return;
+      setReady(true);
+      // The link's sign-in tokens have been read: don't leave them in the address bar.
+      window.history.replaceState(window.history.state, "", window.location.pathname);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -46,7 +49,7 @@ function ResetPassword() {
       return;
     }
     toast.success("Password updated");
-    navigate({ to: "/road-trip" });
+    navigate({ to: "/dashboard" });
   };
 
   return (

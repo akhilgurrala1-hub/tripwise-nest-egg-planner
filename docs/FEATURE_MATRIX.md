@@ -18,7 +18,9 @@
 | Weather, holidays, exchange rates | Limited | Free public services; pages work with all of them blocked |
 | Multi-city, business cabin, nonstop, entry rules | Verified | Rome and Florence |
 | Own stops, share link, calendar, spreadsheet | Verified | Shared copy has no bookings, spending or exact start |
-| Coverage ("what you pay for"), layover advice, print, password reset email | Unverified in browser | Unit tested, except the reset email |
+| Coverage ("what you pay for"), layover advice, print | Verified | Print uses the light palette in dark mode too |
+| Password reset | Limited | Link to new password verified; email delivery untested. Supabase's built-in mailer only reaches the project's team, so travelers need custom SMTP |
+| Contact form | Unverified end to end | Page, errors and migration 0007 tested locally; needs 0007 applied in production |
 | Sign-up, sign-in, save, copy, soft delete, restore, profile | Verified | Throwaway accounts, deleted afterwards |
 | Invite, join, private member view, remove member | Verified | No private field in the member response |
 | Export data, delete account | Verified | Deleted accounts can't sign in |

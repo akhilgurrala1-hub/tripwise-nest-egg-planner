@@ -142,12 +142,13 @@ describe("surfaces", () => {
 
   it("text and control colors meet WCAG AA in both themes", () => {
     const css = readFileSync(join(SRC, "styles.css"), "utf8");
-    const block = (from: string) => {
+    const block = (from: string, end = "\n}\n") => {
       const at = css.indexOf(from);
-      return css.slice(at, css.indexOf("\n}\n", at));
+      expect(at).toBeGreaterThan(-1);
+      return css.slice(at, css.indexOf(end, at));
     };
     const light = block(":root {\n  --radius: 8px");
-    const dark = block(".dark {\n  color-scheme: dark");
+    const dark = block("@media not print {\n  .dark {\n    color-scheme: dark", "\n  }\n");
     const read = (theme: string, name: string) =>
       (theme.match(new RegExp(`--${name}: (#[0-9a-f]{6});`)) ??
         light.match(new RegExp(`--${name}: (#[0-9a-f]{6});`)))![1]!;

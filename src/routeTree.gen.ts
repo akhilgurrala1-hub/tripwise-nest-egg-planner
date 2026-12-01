@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BookRouteImport } from './routes/book'
 import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ItineraryRouteImport } from './routes/itinerary'
 import { Route as JoinRouteImport } from './routes/join'
@@ -51,6 +52,11 @@ const BookRoute = BookRouteImport.update({
 const BudgetRoute = BudgetRouteImport.update({
   id: '/budget',
   path: '/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/budget': typeof BudgetRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/budget': typeof BudgetRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/book': typeof BookRoute
   '/budget': typeof BudgetRoute
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/budget'
+    | '/contact'
     | '/dashboard'
     | '/itinerary'
     | '/join'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/budget'
+    | '/contact'
     | '/dashboard'
     | '/itinerary'
     | '/join'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/book'
     | '/budget'
+    | '/contact'
     | '/dashboard'
     | '/itinerary'
     | '/join'
@@ -257,6 +269,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BookRoute: typeof BookRoute
   BudgetRoute: typeof BudgetRoute
+  ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   ItineraryRoute: typeof ItineraryRoute
   JoinRoute: typeof JoinRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/budget'
       preLoaderRoute: typeof BudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -430,6 +450,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BookRoute: BookRoute,
   BudgetRoute: BudgetRoute,
+  ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   ItineraryRoute: ItineraryRoute,
   JoinRoute: JoinRoute,

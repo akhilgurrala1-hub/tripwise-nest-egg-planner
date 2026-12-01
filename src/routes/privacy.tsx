@@ -97,6 +97,15 @@ function PrivacyPage() {
           Each account can only read its own records; this is enforced in the database itself, not
           just in the app.
         </p>
+        <p>
+          <strong>Messages you send us:</strong> with or without an account, the{" "}
+          <Link to="/contact" className="text-primary underline underline-offset-2">
+            Contact page
+          </Link>{" "}
+          stores your message, your email address, the topic and your name if you give one, only so
+          we can answer. Messages aren&rsquo;t linked to your account, so ask us if you want one
+          deleted.
+        </p>
       </Section>
 
       <Section title="4. Services that see your trip details">
@@ -160,6 +169,7 @@ function PrivacyPage() {
       <Section title="7. How long we keep it">
         <ul>
           <li>Data in your browser stays until you clear it.</li>
+          <li>Messages sent through the Contact page are deleted after 12 months.</li>
           <li>
             Account data stays until you delete it or ask us to. Deleting a saved trip in{" "}
             <Link to="/trips" className="text-primary underline underline-offset-2">

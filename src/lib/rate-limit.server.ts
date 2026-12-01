@@ -25,6 +25,8 @@ export const LIMITS = {
   prices: { max: 20, windowMs: HOUR },
   /** "Test connection" for the price keys */
   keyTest: { max: 10, windowMs: HOUR },
+  /** Contact page messages, per visitor (memory only: no account to count against) */
+  contact: { max: 5, windowMs: HOUR },
 } satisfies Record<string, Limit>;
 
 export type LimitName = keyof typeof LIMITS;
@@ -58,6 +60,9 @@ export function rateLimiter(now: () => number = Date.now) {
 }
 
 const shared = rateLimiter();
+
+/** Count a use in this server's memory only, for visitors without an account. */
+export const takeLocal = (visitor: string, name: LimitName) => shared.take(visitor, name);
 
 /** What each answer from `take_usage` means for the traveler. */
 export function usageMessage(reason: string): string | null {

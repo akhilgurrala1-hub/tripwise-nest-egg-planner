@@ -441,9 +441,9 @@ function Footer() {
           <Link to="/terms" hash="credits" className={link}>
             Credits
           </Link>
-          <a href={`mailto:${LEGAL.contactEmail}`} className={link}>
+          <Link to="/contact" className={link}>
             Contact
-          </a>
+          </Link>
         </nav>
       </div>
       <div className="border-t border-separator">
