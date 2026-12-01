@@ -49,9 +49,32 @@ const fromBase64Url = (text: string) => {
 const canCompress = () =>
   typeof CompressionStream !== "undefined" && typeof DecompressionStream !== "undefined";
 
-async function pipe(bytes: Uint8Array, stream: CompressionStream | DecompressionStream) {
-  const out = new Response(bytes as BodyInit).body!.pipeThrough(stream);
-  return new Uint8Array(await new Response(out).arrayBuffer());
+/** Run bytes through a stream, giving up as soon as the output passes `max` (a small link can unpack to gigabytes). */
+async function pipe(
+  bytes: Uint8Array,
+  stream: CompressionStream | DecompressionStream,
+  max = Infinity,
+) {
+  const reader = new Response(bytes as BodyInit).body!.pipeThrough(stream).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > max) {
+      await reader.cancel();
+      throw new Error("too large");
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
 }
 
 /** Longest link fragment we'll read (a real trip is a few KB). */
@@ -75,7 +98,7 @@ export async function decodeTrip(code: string): Promise<SharedTrip | null> {
     let raw: Uint8Array;
     if (kind === "j") raw = bytes;
     else if (kind === "z" && canCompress())
-      raw = await pipe(bytes, new DecompressionStream("deflate-raw"));
+      raw = await pipe(bytes, new DecompressionStream("deflate-raw"), MAX_JSON);
     else return null;
     if (raw.length > MAX_JSON) return null;
     return cleanSharedTrip(JSON.parse(new TextDecoder().decode(raw)));

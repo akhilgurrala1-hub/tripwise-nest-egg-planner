@@ -144,6 +144,47 @@ function onStorage(e: StorageEvent) {
   listeners.forEach((l) => l());
 }
 
+// The trip that was just replaced, so starting or opening another can be undone.
+const PREVIOUS_KEY = "waypoint.trip.previous.v1";
+
+function keepPrevious(trip: TripState) {
+  try {
+    window.localStorage.setItem(PREVIOUS_KEY, JSON.stringify(trip));
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+function clearPrevious() {
+  try {
+    window.localStorage.removeItem(PREVIOUS_KEY);
+  } catch {
+    /* storage may be unavailable */
+  }
+}
+
+function readPrevious(): TripState | null {
+  try {
+    const raw = window.localStorage.getItem(PREVIOUS_KEY);
+    return raw ? migrate(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** What the traveler entered themselves, carried onto a re-estimated trip. */
+function keptRecords(s: TripState, fresh: TripState) {
+  return {
+    id: s.id === SAMPLE_TRIP_ID ? fresh.id : s.id,
+    cloud: s.cloud,
+    bookings: s.bookings,
+    spending: s.spending,
+    itinerary: fresh.itinerary
+      ? keepCustomItems(s.itinerary, fresh.itinerary).itinerary
+      : fresh.itinerary,
+  };
+}
+
 function subscribe(l: () => void) {
   if (listeners.size === 0 && typeof window !== "undefined")
     window.addEventListener("storage", onStorage);
@@ -177,8 +218,29 @@ export const tripActions = {
    */
   startTrip(setup: TripSetup): string | null {
     const fitted = fitBudget(setup);
+    const before = getSnapshot();
+    if (!before.isSample) keepPrevious(before);
     setState(() => buildTrip(fitted.setup));
     return fitted.note;
+  },
+  /**
+   * Change the current trip's setup (dates, group, places...) without losing what the traveler
+   * added: their own stops, bookings, spending and the link to their saved copy stay.
+   */
+  updateTrip(setup: TripSetup): string | null {
+    const s = getSnapshot();
+    const fitted = fitBudget(setup);
+    const fresh = buildTrip(fitted.setup);
+    setState(() => ({ ...fresh, ...keptRecords(s, fresh), isSample: false }));
+    return fitted.note;
+  },
+  /** Bring back the trip that starting or opening another one replaced. */
+  restorePrevious(): boolean {
+    const previous = readPrevious();
+    if (!previous) return false;
+    clearPrevious();
+    setState(() => previous);
+    return true;
   },
   /** Fly in another cabin: fares follow, and so does a budget Waypoint chose. */
   /** Which passport they travel on: entry rules and layover advice follow it. */
@@ -255,6 +317,8 @@ export const tripActions = {
   openSavedTrip(data: unknown, link: CloudLink): boolean {
     const migrated = migrate(data);
     if (!migrated) return false;
+    const before = getSnapshot();
+    if (!before.isSample && !before.cloud) keepPrevious(before);
     setState(() => ({ ...repairDates(migrated), id: newTripId(), isSample: false, cloud: link }));
     return true;
   },
@@ -271,6 +335,8 @@ export const tripActions = {
       spending: null,
     });
     if (!migrated) return false;
+    const before = getSnapshot();
+    if (!before.isSample && !before.cloud) keepPrevious(before);
     setState(() => ({ ...repairDates(migrated), id: newTripId(), isSample: false, cloud: null }));
     return true;
   },
@@ -351,9 +417,14 @@ export const tripActions = {
       const overrides = { ...s.overrides };
       for (const c of ["transportation", "gas", "tolls", "parking"] as Category[])
         delete overrides[c];
+      // Their amounts were just re-estimated, so undoing one must not bring back the old mode's.
+      const appliedSavings = { ...s.appliedSavings };
+      delete appliedSavings.fares;
+      delete appliedSavings.parking;
       return rebudget(
         {
           ...s,
+          appliedSavings,
           setup: { ...s.setup, transportMode: allowed },
           inputs: applyCoverage(
             { ...s.inputs, ...modeDefaults(dest, s.setup.style, allowed, s.setup.tripType) },
@@ -399,12 +470,7 @@ export const tripActions = {
         : "",
       s.live ? "Check live prices again for this trip type." : "",
     ].filter(Boolean);
-    setState(() => ({
-      ...fresh,
-      id: s.id === SAMPLE_TRIP_ID ? fresh.id : s.id,
-      isSample: false,
-      cloud: s.cloud,
-    }));
+    setState(() => ({ ...fresh, ...keptRecords(s, fresh), isSample: false }));
     return [`Now planning a ${info.label.toLowerCase()}.`, ...changes];
   },
   setOverride(cat: Category, value: number | undefined) {

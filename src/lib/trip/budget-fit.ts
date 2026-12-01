@@ -21,6 +21,16 @@ import type { TripSetup, TripState } from "./types";
 /** Round a needed amount up to a tidy budget. */
 export const tidy = (n: number) => Math.ceil(n / 50) * 50;
 
+/**
+ * The smallest tidy budget whose default emergency fund still leaves `planned` to spend.
+ * The fund is rounded to $25, so it can be a little over 10%: check, don't assume.
+ */
+export function totalCovering(planned: number): number {
+  let total = tidy(planned / 0.9);
+  while (total - defaultEmergencyFund(total) < planned) total += 50;
+  return total;
+}
+
 /** What a setup's default estimate costs (covered costs left out), before any budget. */
 export function estimatedSpend(setup: TripSetup): number {
   const dest = destinationFor(setup);
@@ -48,7 +58,7 @@ export function rebudget(s: TripState, mode: "set" | "raise"): TripState {
   if (!s.setup.budgetAuto) return s;
   const planned = plannedNow(s);
   const reserveFollows = s.emergencyFund === defaultEmergencyFund(s.setup.totalBudget);
-  let total = reserveFollows ? tidy(planned / 0.9) : tidy(planned + s.emergencyFund);
+  let total = reserveFollows ? totalCovering(planned) : tidy(planned + s.emergencyFund);
   if (mode === "raise" && s.setup.totalBudget >= planned + s.emergencyFund) return s;
   if (mode === "raise") total = Math.max(total, s.setup.totalBudget);
   const emergencyFund = reserveFollows ? defaultEmergencyFund(total) : s.emergencyFund;
@@ -62,8 +72,9 @@ export function rebudget(s: TripState, mode: "set" | "raise"): TripState {
  * where to go from there, and the trip starts over budget on purpose.
  */
 export function fitBudget(setup: TripSetup): { setup: TripSetup; note: string | null } {
+  // Choosing no emergency fund ($0) is a choice too.
   const chosenReserve =
-    setup.emergencyFund > 0 && setup.emergencyFund !== defaultEmergencyFund(setup.totalBudget)
+    setup.emergencyFund !== defaultEmergencyFund(setup.totalBudget)
       ? setup.emergencyFund
       : undefined;
   const need = suggestedBudget(setup, chosenReserve);
@@ -89,5 +100,5 @@ export function fitBudget(setup: TripSetup): { setup: TripSetup; note: string | 
  */
 export function suggestedBudget(setup: TripSetup, reserve?: number): number {
   const planned = estimatedSpend(setup);
-  return reserve !== undefined ? tidy(planned + reserve) : tidy(planned / 0.9);
+  return reserve !== undefined ? tidy(planned + reserve) : totalCovering(planned);
 }

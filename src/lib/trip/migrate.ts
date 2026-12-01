@@ -8,6 +8,7 @@ import { addDays, MAX_TRIP_DAYS, todayIso } from "../dates";
 import { destinationFor, upgradeTripType } from "../demo-data";
 import { generateTripItinerary } from "../itinerary";
 import { cleanSpending } from "../spending";
+import { cleanTrip } from "./clean";
 import { defaultRoadTrip, newTripId, SAMPLE_TRIP_ID, tripLegs } from "./build";
 import type { TripSetup, TripState } from "./types";
 
@@ -29,7 +30,7 @@ export function migrate(raw: unknown): TripState | null {
     v4.bookings && typeof v4.bookings === "object" && !Array.isArray(v4.bookings)
       ? v4.bookings
       : {};
-  return { ...v4, version: 7, id, bookings, spending: cleanSpending(v4.spending) };
+  return cleanTrip({ ...v4, version: 7, id, bookings, spending: cleanSpending(v4.spending) });
 }
 
 type V4Trip = Omit<TripState, "version" | "id" | "bookings" | "spending"> & {

@@ -37,3 +37,10 @@ dist-ssr
 
 # Local environment files (public values live in Vercel and GitHub variables; see .env.example)
 .env
+
+# Local working notes and tool output (the repo is public)
+/vault/
+/.obsidian/
+/graphify-out/
+/.taste-skill/
+/.claude/
