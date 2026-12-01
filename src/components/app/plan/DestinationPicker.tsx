@@ -35,8 +35,8 @@ export function DestinationPicker({
     const d = getDestination(destinationId);
     return (
       <div>
-        <p className="mb-2 text-footnote text-muted-foreground">{label}</p>
-        <div className="flex h-12 items-center gap-2 rounded-lg bg-fill px-4">
+        <p className="mb-2 text-footnote font-medium">{label}</p>
+        <div className="flex h-12 items-center gap-2 rounded-lg border border-input bg-card px-4">
           <span
             className="min-w-0 flex-1 truncate text-body font-semibold"
             title={`${d.name}, ${d.region}`}
@@ -60,15 +60,11 @@ export function DestinationPicker({
 
   return (
     <div>
-      <p className="mb-2 text-footnote text-muted-foreground">{label}</p>
+      <p className="mb-2 text-footnote font-medium">{label}</p>
       <PlaceInput
         autoFocus={changing}
         aria-label="Destination"
-        placeholder={
-          tripType === "cruise"
-            ? "e.g. Galveston, TX"
-            : "A city, park or port, e.g. Chattanooga, TN"
-        }
+        placeholder={tripType === "cruise" ? "e.g. Galveston, TX" : "City, park or country"}
         value={customDestination}
         onChange={(v) => onCustom(v, null)}
         onPickPlace={(p) => onCustom(p.label, p)}

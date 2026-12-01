@@ -3,7 +3,6 @@ import { ArrowRight, CalendarDays, Link2Off, MapPin, Users, Wallet } from "lucid
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { CATEGORY_COLOR_VAR } from "@/components/app/bits";
-import { RouteMark } from "@/components/app/Illustrations";
 import { LogoMark } from "@/components/app/Logo";
 import { formatDateRange } from "@/components/app/TripHeader";
 import { TRIP_ICONS } from "@/components/app/TripTypePicker";
@@ -79,7 +78,7 @@ function BadLink() {
         of your own.
       </p>
       <Button asChild variant="go" className="mt-6">
-        <Link to="/">
+        <Link to="/plan" search={{}}>
           Plan a trip <ArrowRight />
         </Link>
       </Button>
@@ -119,7 +118,6 @@ function Preview({ shared }: { shared: SharedTrip }) {
     <div className="space-y-4">
       <section className="surface-card p-6 sm:p-8">
         <div className="flex items-start gap-4">
-          <RouteMark className="hidden w-16 shrink-0 sm:block" />
           <div className="min-w-0">
             <h1 className="title-display text-large-title">{dest.name}</h1>
             <p className="mt-2 text-footnote text-muted-foreground">A trip shared with you</p>

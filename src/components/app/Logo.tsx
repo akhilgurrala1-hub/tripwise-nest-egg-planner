@@ -1,13 +1,12 @@
 import { cn } from "@/lib/utils";
 
 /**
- * The Waypoint mark: a ring holding one route, from a hollow origin to a teal
- * destination dot. Geometry lives on a 32-unit grid and matches public/favicon.svg
- * (which sets it on a dark tile); keep the two in step. The ring and route follow the
- * text color, the dot is the brand teal, so it reads on dark and on cream paper.
+ * The Waypoint mark: a double blaze, the two offset bars painted on a tree where a trail turns.
+ * The upper bar points the way. Geometry is on a 32-unit grid and matches public/favicon.svg
+ * (the same bars on a tile); keep the two in step.
  */
-export const BRAND = { teal: "#2BB3A5", ink: "#F7F7F5", ground: "#142B3B" } as const;
-export const ROUTE_PATH = "M9.4 20.2 L14.1 12.9 L17.6 17.9 L22.6 10.7";
+const LOW = { x: 6, y: 11, width: 8, height: 18 };
+const HIGH = { x: 18, y: 3, width: 8, height: 18 };
 
 export function LogoMark({
   className,
@@ -16,7 +15,7 @@ export function LogoMark({
 }: {
   className?: string;
   title?: string;
-  /** Loops the route drawing, as a branded progress indicator */
+  /** The bars take turns, as a progress indicator */
   loading?: boolean;
 }) {
   return (
@@ -27,49 +26,13 @@ export function LogoMark({
       aria-hidden={title ? undefined : true}
       aria-label={title}
     >
-      <circle
-        className="logo-tile"
-        cx="16"
-        cy="16"
-        r="14.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
-      <path
-        className="logo-route"
-        d={ROUTE_PATH}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        pathLength={100}
-      />
-      <circle
-        className="logo-origin"
-        cx="9.4"
-        cy="20.2"
-        r="1.9"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-      />
-      <circle
-        className="logo-ripple"
-        cx="22.6"
-        cy="10.7"
-        r="2.4"
-        fill="none"
-        stroke={BRAND.teal}
-        strokeWidth="1"
-      />
-      <circle className="logo-dest" cx="22.6" cy="10.7" r="2.4" fill={BRAND.teal} />
+      <rect className="blaze" {...LOW} fill="currentColor" />
+      <rect className="blaze fill-primary" {...HIGH} />
     </svg>
   );
 }
 
-/** Mark + wordmark lockup: the name in Fraunces. */
+/** Mark and wordmark. */
 export function Logo({
   className,
   markClassName,
@@ -80,11 +43,9 @@ export function Logo({
   wordClassName?: string;
 }) {
   return (
-    <span className={cn("logo inline-flex items-center gap-4 text-foreground", className)}>
-      <LogoMark className={cn("size-7", markClassName)} />
-      <span className="flex flex-col leading-none">
-        <span className={cn("logo-word font-display font-normal", wordClassName)}>Waypoint</span>
-      </span>
+    <span className={cn("logo inline-flex items-center gap-1 text-foreground", className)}>
+      <LogoMark className={cn("size-6", markClassName)} />
+      <span className={cn("title-display leading-none", wordClassName)}>Waypoint</span>
     </span>
   );
 }

@@ -98,9 +98,11 @@ export function NumberField({
   inputClassName,
   invalid,
   describedBy,
+  placeholder,
   "aria-label": ariaLabel,
 }: {
-  value: number;
+  /** null shows an empty field (nothing chosen yet) */
+  value: number | null;
   onChange: (n: number) => void;
   prefix?: string | undefined;
   suffix?: string | undefined;
@@ -113,11 +115,13 @@ export function NumberField({
   invalid?: boolean;
   /** The id of the message that explains the error */
   describedBy?: string | undefined;
+  placeholder?: string | undefined;
   "aria-label"?: string;
 }) {
-  const [text, setText] = useState(String(value));
+  const [text, setText] = useState(value === null ? "" : String(value));
   useEffect(() => {
-    if (Number(text) !== value) setText(String(value));
+    if (value === null) setText("");
+    else if (text === "" || Number(text) !== value) setText(String(value));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
 
@@ -142,6 +146,7 @@ export function NumberField({
         // forms); the arrow keys still nudge to the next round step.
         step="any"
         min={min}
+        placeholder={placeholder}
         value={text}
         onKeyDown={(e) => {
           if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;

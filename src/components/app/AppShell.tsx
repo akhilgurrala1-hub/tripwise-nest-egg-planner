@@ -1,14 +1,14 @@
 import { Link, useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import {
-  ArrowRight,
   Bookmark,
   Menu,
   CalendarCheck,
   Coins,
-  Compass,
+  Search,
   LayoutDashboard,
   LogOut,
   Map,
+  MapPlus,
   Monitor,
   Moon,
   Route as RouteIcon,
@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Logo, LogoMark } from "./Logo";
+import { Logo } from "./Logo";
 import { useScrolled } from "./use-scrolled";
 import { formatDateRange } from "./TripHeader";
 import { cn } from "@/lib/utils";
@@ -52,8 +52,8 @@ const NAV: {
   label: string;
   icon: LucideIcon;
 }[] = [
-  // In the order a trip comes together: set it up, see where it stands, then fine-tune.
-  { to: "/", label: "Plan", icon: Compass },
+  // Explore is for finding and starting a trip; the rest are the trip itself, in the order it comes together.
+  { to: "/", label: "Explore", icon: Search },
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { to: "/budget", label: "Budget", icon: Wallet },
   { to: "/itinerary", label: "Itinerary", icon: Map },
@@ -68,7 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Route stops only make sense on a road trip, so the tab appears only for one.
   const nav = NAV.filter((n) => n.to !== "/road-trip" || trip.setup.tripType === "road-trip");
   // Spending is the other half of Budget, so Budget stays the current tab there.
-  const tabPath = pathname === "/spending" ? "/budget" : pathname;
+  const tabPath = pathname === "/spending" ? "/budget" : pathname === "/plan" ? "/" : pathname;
   const active = nav.find((n) => n.to === tabPath)?.to;
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   /*
    * One app frame that adapts to the screen:
    * - phones and tablets: a slim top bar and a bottom tab bar within thumb reach;
-   * - laptops and desktops (1024px+): a sticky translucent top nav with a scroll-progress line.
+   * - laptops and desktops (1024px+): a sticky top nav, with the trip's sections on a second row.
    */
   return (
     <div className="pb-tabbar min-h-dvh bg-background">
@@ -106,10 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <TopNav items={nav} pathname={pathname} />
       <header
         data-scrolled={scrolled && !menuOpen}
-        className={cn(
-          "scroll-edge sticky top-0 z-50 lg:hidden print:hidden",
-          menuOpen ? "bg-background" : "material-thick",
-        )}
+        className={cn("scroll-edge sticky top-0 z-50 lg:hidden print:hidden", "bar")}
       >
         <div className="flex h-12 items-center justify-between gap-2 px-4">
           <Link
@@ -118,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Waypoint home"
             onClick={() => setMenuOpen(false)}
           >
-            <Logo markClassName="size-6" wordClassName="text-title-2" />
+            <Logo markClassName="size-5" wordClassName="text-headline" />
           </Link>
           <div className="flex items-center gap-1">
             <ThemeToggle />
@@ -158,55 +155,102 @@ function TripSummary({ onCard = false }: { onCard?: boolean }) {
         {formatDateRange(s.startDate, s.endDate)} · {s.travelers}{" "}
         {s.travelers === 1 ? "traveler" : "travelers"}
       </p>
-      <Link to="/" className="mt-2 inline-block text-caption font-semibold text-primary">
+      <Link
+        to="/plan"
+        search={trip.isSample ? {} : { edit: true }}
+        className="mt-2 inline-flex min-h-9 items-center text-footnote font-semibold text-primary"
+      >
         {trip.isSample ? "Plan your own" : "Edit trip"}
       </Link>
     </div>
   );
 }
 
-/** Laptops and desktops: logo, sections, account and one call to action, with a scroll-progress line. */
+/**
+ * Laptops and desktops, in two parts: finding and starting trips on top, and, on the trip's own
+ * pages, a second row with the trip's name and its sections.
+ */
 function TopNav({ items, pathname }: { items: typeof NAV; pathname: string }) {
-  const links = [
+  const { trip, place } = useTrip();
+  const scrolled = useScrolled();
+  const sections = [
     ...items.filter((i) => i.to !== "/"),
     { to: "/spending" as const, label: "Spending" },
   ];
+  const inTrip = sections.some((l) => l.to === pathname);
+  const exploring = pathname === "/" || pathname === "/plan";
+  const top = "nav-link text-footnote transition-colors";
   return (
-    <header className="scroll-edge material-thick sticky top-0 z-50 hidden border-b border-separator lg:block print:hidden">
-      <div aria-hidden className="nav-progress" />
-      <div className="page-container flex h-12 items-center justify-between gap-6 xl:gap-8">
+    <header
+      data-scrolled={scrolled}
+      className="scroll-edge bar sticky top-0 z-50 hidden lg:block print:hidden"
+    >
+      <div className="page-container flex h-14 items-center gap-8">
         <Link to="/" className="flex items-center rounded-md" aria-label="Waypoint home">
-          <Logo markClassName="size-7" wordClassName="text-headline" />
+          <Logo markClassName="size-6" wordClassName="text-title-2" />
         </Link>
-        <nav aria-label="Main">
-          <ul className="flex items-center gap-4 xl:gap-8">
-            {links.map((l) => {
-              const on = l.to === pathname || (l.to === "/budget" && pathname === "/spending");
-              return (
-                <li key={l.to}>
-                  <Link
-                    to={l.to}
-                    aria-current={on ? "page" : undefined}
-                    className={cn(
-                      "nav-link text-footnote transition-colors duration-300",
-                      on ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {l.label}
-                  </Link>
-                </li>
-              );
-            })}
+        <nav aria-label="Main" className="flex-1">
+          <ul className="flex items-center gap-6">
+            <li>
+              <Link
+                to="/"
+                aria-current={exploring ? "page" : undefined}
+                className={cn(top, exploring ? "font-semibold" : "text-muted-foreground")}
+              >
+                Explore
+              </Link>
+            </li>
+            <li>
+              <Link
+                to="/dashboard"
+                aria-current={inTrip ? "true" : undefined}
+                className={cn(top, inTrip ? "font-semibold" : "text-muted-foreground")}
+              >
+                {trip.isSample ? "Sample trip" : "Your trip"}
+              </Link>
+            </li>
           </ul>
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           <AccountButton />
-          <Button asChild size="sm">
-            <Link to="/">Plan a trip</Link>
-          </Button>
+          {pathname !== "/plan" && (
+            <Button asChild size="sm" variant={pathname === "/" ? "outline" : "default"}>
+              <Link to="/plan" search={{}}>
+                Plan a trip
+              </Link>
+            </Button>
+          )}
         </div>
       </div>
+      {inTrip && (
+        <nav aria-label="Trip" className="border-t border-separator">
+          <div className="page-container flex h-11 items-center gap-6">
+            <p className="max-w-64 truncate text-footnote font-semibold" title={place}>
+              {place}
+            </p>
+            <ul className="flex items-center gap-6 border-l border-separator pl-6">
+              {sections.map((l) => {
+                const on = l.to === pathname;
+                return (
+                  <li key={l.to}>
+                    <Link
+                      to={l.to}
+                      aria-current={on ? "page" : undefined}
+                      className={cn(
+                        "nav-link text-footnote transition-colors",
+                        on ? "font-semibold" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
@@ -231,7 +275,7 @@ function TabBar({
   return (
     <nav
       aria-label="Tabs"
-      className="material-thick fixed inset-x-0 bottom-0 z-50 border-t border-separator pb-safe lg:hidden print:hidden"
+      className="bar fixed inset-x-0 bottom-0 z-50 border-t border-separator pb-safe lg:hidden print:hidden"
     >
       <ul className="grid h-14 grid-cols-5">
         {tabs.map((item) => {
@@ -322,7 +366,12 @@ function MobileMenu({
         ]
       : []),
   ];
-  const rows = [...items, ...extra];
+  const rows = [
+    items[0]!,
+    { to: "/plan" as const, label: "Plan a trip", icon: MapPlus },
+    ...items.slice(1),
+    ...extra,
+  ];
   return (
     <div
       id="mobile-menu"
@@ -373,7 +422,7 @@ function MobileMenu({
   );
 }
 
-/** The end of every page: the brand set large, then what the numbers are and the legal links. */
+/** The end of every page: the mark, the legal links and what the numbers are. */
 function Footer() {
   const year = new Date().getFullYear();
   const link =
@@ -381,7 +430,7 @@ function Footer() {
   return (
     <footer className="border-t border-separator bg-card print:hidden">
       <div className="page-container flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-4">
-        <Logo markClassName="size-7" wordClassName="text-headline" />
+        <Logo markClassName="size-6" wordClassName="text-headline" />
         <nav aria-label="About" className="flex flex-wrap gap-x-6">
           <Link to="/privacy" className={link}>
             Privacy
@@ -423,6 +472,7 @@ function usePreloadTabs() {
     const warm = () => {
       for (const { to } of NAV) void router.preloadRoute({ to }).catch(() => undefined);
       void router.preloadRoute({ to: "/spending" }).catch(() => undefined);
+      void router.preloadRoute({ to: "/plan", search: {} }).catch(() => undefined);
     };
     const w = window as Window & {
       requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;

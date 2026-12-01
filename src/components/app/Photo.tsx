@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
  */
 export function Photo({
   src,
+  srcSet,
+  sizes,
   alt,
   className,
   imgClassName,
@@ -18,6 +20,8 @@ export function Photo({
   priority = false,
 }: {
   src: string;
+  srcSet?: string;
+  sizes?: string;
   alt: string;
   /** The frame: give it a size or aspect ratio */
   className?: string;
@@ -37,6 +41,8 @@ export function Photo({
       {state === "loading" && <span aria-hidden className="skeleton absolute inset-0" />}
       <img
         src={src}
+        srcSet={srcSet}
+        sizes={sizes}
         alt={alt}
         loading={lazy && !priority ? "lazy" : "eager"}
         fetchPriority={priority ? "high" : undefined}

@@ -199,7 +199,7 @@ function ItemRow({
       >
         <GripVertical className="size-4" />
       </span>
-      <span className="relative grid size-8 shrink-0 place-items-center rounded-full border border-border bg-card text-foreground/80">
+      <span className="relative grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-card text-foreground/80">
         <Icon className="size-3.5" strokeWidth={1.8} />
       </span>
       <div className="min-w-0 flex-1">

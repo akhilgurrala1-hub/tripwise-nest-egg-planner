@@ -172,6 +172,40 @@ function readPrevious(): TripState | null {
   }
 }
 
+/** Which parts of a setup a trip's dates, costs, plan and route depend on. */
+const DATE_KEYS = ["startDate", "endDate"] as const;
+const PLACE_KEYS = ["destinationId", "customDestination", "origin", "tripType"] as const;
+const COST_KEYS = [
+  ...PLACE_KEYS,
+  "style",
+  "transportMode",
+  "travelers",
+  "coverage",
+  "cities",
+  "cabin",
+] as const;
+const PLAN_KEYS = [
+  "destinationId",
+  "customDestination",
+  "tripType",
+  "style",
+  "interests",
+  "coverage",
+  "cities",
+] as const;
+function keyOf(setup: TripSetup, keys: readonly (keyof TripSetup)[]): string {
+  // Locations found for a name don't make it another place.
+  return JSON.stringify(
+    keys.map((k) =>
+      k === "cities"
+        ? (setup.cities ?? []).map((c) => [c.name, c.nights])
+        : k === "coverage"
+          ? Object.entries(setup.coverage ?? {}).sort()
+          : (setup[k] ?? null),
+    ),
+  );
+}
+
 /** What the traveler entered themselves, carried onto a re-estimated trip. */
 function keptRecords(s: TripState, fresh: TripState) {
   return {
@@ -231,7 +265,28 @@ export const tripActions = {
     const s = getSnapshot();
     const fitted = fitBudget(setup);
     const fresh = buildTrip(fitted.setup);
-    setState(() => ({ ...fresh, ...keptRecords(s, fresh), isSample: false }));
+    const sameDates = keyOf(s.setup, DATE_KEYS) === keyOf(fresh.setup, DATE_KEYS);
+    const sameCosts = keyOf(s.setup, COST_KEYS) === keyOf(fresh.setup, COST_KEYS);
+    const samePlan = sameDates && keyOf(s.setup, PLAN_KEYS) === keyOf(fresh.setup, PLAN_KEYS);
+    const samePlace = keyOf(s.setup, PLACE_KEYS) === keyOf(fresh.setup, PLACE_KEYS);
+    const unchanged = sameDates && sameCosts;
+    const next: TripState = {
+      ...fresh,
+      ...keptRecords(s, fresh),
+      isSample: false,
+      // Amounts the traveler typed are theirs; prices and savings belong to the trip they were for.
+      overrides: s.overrides,
+      ...(sameCosts ? { inputs: s.inputs, appliedSavings: s.appliedSavings } : {}),
+      ...(unchanged ? { live: s.live } : {}),
+      ...(samePlan ? { itinerary: s.itinerary } : {}),
+      ...(samePlace ? { roadTrip: { ...s.roadTrip, interests: fresh.setup.interests } } : {}),
+    };
+    // Nothing that costs money changed: a budget Waypoint picked earlier stays, savings and all.
+    if (unchanged && next.setup.budgetAuto && s.setup.budgetAuto)
+      next.setup = { ...next.setup, totalBudget: s.setup.totalBudget };
+    if (next.setup.budgetAuto && setup.emergencyFund === s.emergencyFund && unchanged)
+      next.emergencyFund = s.emergencyFund;
+    setState(() => rebudget(next, unchanged ? "raise" : "set"));
     return fitted.note;
   },
   /** Bring back the trip that starting or opening another one replaced. */

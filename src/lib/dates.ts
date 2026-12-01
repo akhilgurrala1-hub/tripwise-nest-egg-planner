@@ -39,6 +39,12 @@ export function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+/** Today where the traveler is. `todayIso` is UTC, which is already tomorrow on a US evening. */
+export function localTodayIso(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 /** A trip can last up to a year (long stays, gap years, slow travel). */
 export const MAX_TRIP_DAYS = 365;
 

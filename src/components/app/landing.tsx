@@ -30,15 +30,15 @@ const QUESTIONS = [
 
 export function Faq() {
   return (
-    <section className="bg-card py-16 sm:py-24" aria-labelledby="faq-title">
-      <div className="page-container">
-        <h2 id="faq-title" className="title-display text-center text-large-title">
+    <section className="border-t border-separator py-16 sm:py-24" aria-labelledby="faq-title">
+      <div className="page-container grid gap-8 lg:grid-cols-12">
+        <h2 id="faq-title" className="title-display text-large-title lg:col-span-4">
           Common questions
         </h2>
         <AccordionPrimitive.Root
           type="single"
           collapsible
-          className="mx-auto mt-12 max-w-3xl border-t border-separator"
+          className="border-t border-separator lg:col-span-8"
         >
           {QUESTIONS.map((x) => (
             <AccordionPrimitive.Item key={x.q} value={x.q} className="border-b border-separator">

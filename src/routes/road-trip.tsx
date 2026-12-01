@@ -635,7 +635,7 @@ function RouteMap({
           );
         })}
         <div className="absolute bottom-0 left-0 flex items-center gap-2">
-          <span className="grid size-4 place-items-center rounded-full bg-sunset text-primary-foreground">
+          <span className="grid size-4 place-items-center rounded-full bg-foreground text-primary-foreground">
             <Flag className="size-2.5" />
           </span>
           <span className="text-xs font-semibold">{destination || "Destination"}</span>
@@ -660,7 +660,7 @@ function StateCard({
 }) {
   return (
     <div className="surface-card flex flex-col items-center gap-2 px-6 py-10 text-center">
-      <span className="grid size-11 place-items-center rounded-full bg-muted">{icon}</span>
+      <span className="grid size-11 place-items-center rounded-lg bg-muted">{icon}</span>
       <p className="text-headline font-semibold">{title}</p>
       <p className="max-w-sm text-sm text-muted-foreground">{children}</p>
     </div>

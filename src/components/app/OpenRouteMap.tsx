@@ -8,8 +8,8 @@ import type { LatLng, RealRoute, RouteStop } from "@/lib/routing/types";
  * page, after a route is found.
  */
 
-export const BLUE = "#0B5C5A";
-const CORAL = "#2BB3A5";
+export const BLUE = "#285B49";
+const END = "#17231F";
 export const STYLE = {
   light: "https://tiles.openfreemap.org/styles/positron",
   dark: "https://tiles.openfreemap.org/styles/dark",
@@ -146,7 +146,7 @@ export function OpenRouteMap({
             source: "ends",
             paint: {
               "circle-radius": 8,
-              "circle-color": ["case", ["get", "end"], CORAL, "#ffffff"],
+              "circle-color": ["case", ["get", "end"], END, "#ffffff"],
               "circle-stroke-color": ["case", ["get", "end"], "#ffffff", BLUE],
               "circle-stroke-width": 3,
             },

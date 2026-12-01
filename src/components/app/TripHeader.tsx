@@ -43,18 +43,6 @@ const NEXT_STEP: Record<string, { label: string; to: "/book" | "/itinerary" | "/
  * page: trip type (switchable in place), destination, dates and travelers, with a
  * link back to the full setup.
  */
-/** The last word of a title colored, the way the brand sets one word of every headline. */
-function accentTitle(title: string): ReactNode {
-  const i = title.lastIndexOf(" ");
-  if (i < 0) return title;
-  return (
-    <>
-      {title.slice(0, i + 1)}
-      <em>{title.slice(i + 1)}</em>
-    </>
-  );
-}
-
 export function PageHeader({
   title,
   children,
@@ -70,14 +58,13 @@ export function PageHeader({
   const next = showTrip ? NEXT_STEP[pathname] : undefined;
   const sample = showTrip && trip.isSample;
   return (
-    // An editorial page header: a mono label, the title, the trip it's about and the page's actions.
-    <div className="border-b border-separator pb-8 sm:pb-12">
-      <div className="page-container pt-8 sm:pt-14">
+    <div className="border-b border-separator pb-6 sm:pb-8">
+      <div className="page-container pt-6 sm:pt-8">
         {sample && (
           <p className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-footnote text-muted-foreground print:hidden">
             <Info className="size-3.5 shrink-0" />
             You're looking at a sample trip.
-            <Link to="/" className="link-chevron font-medium">
+            <Link to="/plan" search={{}} className="link-chevron font-medium">
               Plan your own
             </Link>
           </p>
@@ -86,7 +73,7 @@ export function PageHeader({
           <div className="flex min-w-0 items-center gap-4 sm:gap-6">
             {showTrip && <PlacePhoto />}
             <div className="min-w-0">
-              <h1 className="title-display text-large-title">{accentTitle(title)}</h1>
+              <h1 className="title-display text-large-title">{title}</h1>
               {showTrip && <TripBar title={title} />}
             </div>
           </div>
@@ -122,7 +109,7 @@ function PlacePhoto() {
       src={thumbAt(photo.image, 250)}
       alt=""
       priority
-      className="size-16 shrink-0 rounded-2xl sm:size-24"
+      className="size-16 shrink-0 rounded-2xl sm:size-20"
     />
   );
 }
@@ -144,7 +131,8 @@ function TripBar({ title }: { title: string }) {
         {facts.join(" · ")}
         <span aria-hidden> · </span>
         <Link
-          to="/"
+          to="/plan"
+          search={trip.isSample ? {} : { edit: true }}
           className="font-medium text-primary hover:underline hover:underline-offset-4 print:hidden"
         >
           Edit trip

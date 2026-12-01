@@ -6,15 +6,15 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  // Pills, as on argcoresolutions.com. `pressable`: shrinks the instant the pointer goes down, springs back on release.
-  "pressable inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-transparent text-footnote font-medium cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  // 8px corners, like fields. `pressable`: shrinks the instant the pointer goes down, springs back on release.
+  "pressable inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-transparent text-footnote font-medium cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        // One primary per screen: teal fill, cream text.
+        // One primary per screen: forest fill, white text.
         default: "bg-brand text-brand-foreground hover:bg-brand-deep",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        // Secondary: a transparent pill with a hairline.
+        // Secondary: transparent with a hairline.
         outline: "border-border bg-transparent text-foreground hover:bg-fill",
         secondary: "border-border bg-transparent text-foreground hover:bg-fill",
         ghost: "text-foreground hover:bg-fill",
@@ -28,9 +28,9 @@ const buttonVariants = cva(
       },
       size: {
         // 44px: the smallest comfortable touch target.
-        default: "h-11 px-6",
+        default: "h-11 px-4",
         sm: "h-9 px-4 text-footnote",
-        lg: "h-12 px-8 text-footnote",
+        lg: "h-12 px-6 text-footnote",
         icon: "h-11 w-11",
       },
     },

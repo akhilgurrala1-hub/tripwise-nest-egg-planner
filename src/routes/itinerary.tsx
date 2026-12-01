@@ -250,7 +250,7 @@ function ItineraryPage() {
                         setMapDay(i);
                         setSelectedId(null);
                       }}
-                      className={`min-h-9 rounded-full border px-4 text-footnote ${shownMapDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
+                      className={`min-h-9 rounded-lg border px-4 text-footnote ${shownMapDay === i ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}
                     >
                       Day {i + 1}
                     </button>
@@ -329,7 +329,7 @@ function DriveStops() {
             </span>
             <button
               onClick={() => tripActions.toggleStop(s)}
-              className="grid size-8 place-items-center rounded-full text-muted-foreground transition hover:bg-muted hover:text-foreground"
+              className="grid size-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-muted hover:text-foreground"
               aria-label={`Remove ${s.name}`}
             >
               <X className="size-3.5" />

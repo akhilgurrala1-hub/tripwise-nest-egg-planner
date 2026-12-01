@@ -15,39 +15,16 @@ import { AppShell } from "@/components/app/AppShell";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/lib/auth-context";
-import { LogoMark } from "@/components/app/Logo";
+import font from "@/assets/fonts/instrument-sans.woff2";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 function NotFoundComponent() {
   return (
     <div className="page-container flex min-h-[80vh] flex-col justify-center pb-24 md:pb-0">
       <p className="not-found-mark">404</p>
-      {/* The route leaves the road and ends at a dot that is not on any map. */}
-      <svg aria-hidden viewBox="0 0 600 60" className="-mt-2 h-auto w-full max-w-2xl">
-        <path
-          className="route-line"
-          pathLength={1}
-          d="M 8 40 C 120 40, 150 12, 260 20 S 400 52, 470 28 S 540 10, 580 30"
-          fill="none"
-          stroke="var(--primary)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeDasharray="0.012 0.02"
-        />
-        <circle
-          cx="8"
-          cy="40"
-          r="6"
-          fill="none"
-          stroke="var(--primary)"
-          strokeWidth="3"
-          className="route-origin"
-        />
-        <circle cx="580" cy="30" r="8" fill="#E0501A" className="route-dot" />
-      </svg>
-      <h1 className="title-display mt-8 text-large-title">This stop isn't on the map.</h1>
+      <h1 className="title-display mt-8 text-large-title">This page doesn't exist</h1>
       <p className="mt-4 max-w-md text-body text-muted-foreground">
-        The page you wanted doesn't exist or has moved. Head back to the start and plan from there.
+        The link may be old or mistyped. Your trip is safe in this browser.
       </p>
       <div className="mt-8">
         <Button asChild size="lg" variant="go">
@@ -75,13 +52,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
               router.invalidate();
               reset();
             }}
-            className="inline-flex h-10 items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-ink-foreground transition-opacity hover:opacity-90"
+            className="inline-flex h-11 items-center justify-center rounded-lg bg-brand px-4 text-footnote font-medium text-brand-foreground hover:bg-brand-deep"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="inline-flex h-11 items-center justify-center rounded-lg border border-border px-4 text-footnote font-medium text-foreground hover:bg-fill"
           >
             Go home
           </a>
@@ -93,7 +70,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 /** Social previews need absolute image URLs. Set VITE_SITE_URL to the production domain. */
 const SITE_URL =
-  (import.meta.env["VITE_SITE_URL"] as string | undefined) ?? "https://waypoint-travel.vercel.app";
+  (import.meta.env["VITE_SITE_URL"] as string | undefined) ??
+  "https://tripwise-nest-egg-planner.vercel.app";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -107,18 +85,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:image", content: `${SITE_URL}/og-image.png` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Waypoint: plan a trip around your budget." },
+      { property: "og:image:alt", content: "Waypoint: know what the trip costs before you go." },
       { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
-      { title: "Waypoint | Trip planning around your budget" },
+      { title: "Waypoint: know what the trip costs before you go" },
       {
         name: "description",
         content:
-          "Describe a trip in a sentence. Waypoint estimates the cost, plans each day and lists what to book.",
+          "Say where and when. Waypoint estimates every cost, plans each day and lists what to book.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "preload", as: "font", type: "font/woff2", href: font, crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
         href: appCss,

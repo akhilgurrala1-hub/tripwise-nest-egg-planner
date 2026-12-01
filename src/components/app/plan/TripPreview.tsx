@@ -1,5 +1,4 @@
 import {
-  ArrowRight,
   CalendarDays,
   CircleAlert,
   CircleCheck,
@@ -49,10 +48,13 @@ export function TripPreview({
   inputs,
   distance,
   formId,
+  action = "Plan this trip",
   className,
 }: {
   /** The form the Plan trip button submits */
   formId: string;
+  /** What that button says */
+  action?: string;
   form: TripSetup;
   dest: DemoDestination;
   destLabel: string;
@@ -265,12 +267,11 @@ export function TripPreview({
         <Button
           type="submit"
           form={formId}
-          variant="go"
           size="lg"
           loading={planning}
           className="mt-6 w-full"
         >
-          {planning ? "Planning…" : "Plan trip"} <ArrowRight />
+          {planning ? "Working" : action}
         </Button>
       </div>
     </section>

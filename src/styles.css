@@ -1,46 +1,66 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-/* No web fonts: the system face (San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android). */
+
+/* Instrument Sans (OFL, src/assets/fonts/OFL.txt): one variable file, real tabular figures. */
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/instrument-sans.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/instrument-sans-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Arial sized to Instrument Sans, so the swap doesn't move the page. */
+@font-face {
+  font-family: "Instrument Sans Fallback";
+  src: local("Arial");
+  size-adjust: 103.13%;
+  ascent-override: 94.06%;
+  descent-override: 24.24%;
+  line-gap-override: 0%;
+}
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Waypoint design system: the ARG Core editorial language, with apple.com's craft.
- * - Type: the system face, as apple.com does (San Francisco on Apple devices). Semibold headlines, regular body at 16px or more, sentence-case labels.
- * - Color: deep navy #142B3B (text, dark surfaces), ocean teal #0F766E (primary actions, links), warm
- *   ivory #F7F7F5 canvas with white surfaces, soft mint #EEF4F2 support fills, the route art in teal; sage for success and confirmed states.
- * - Shape: sharp 4px surfaces, pill buttons, 8px fields.
- * - Motion: exponential ease-out, one authored moment per screen, springs for direct manipulation.
- * - Space: an 8px grid. All colors are oklch tokens; components use semantic classes only.
+ * Waypoint design system: a trip statement. See docs/design/language.md.
+ * - Type: Instrument Sans everywhere, amounts in tabular figures.
+ * - Color: near-black forest ink on near-white paper, neutral fills, one forest accent for what
+ *   you can press or have selected. Data hues (categories, trip kinds) only label data.
+ * - Shape: 8px controls, 10px surfaces, hairline rules between rows. No pills, no glass.
+ * - Space: an 8px grid. Components use semantic classes only.
  */
 
 @theme inline {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", Roboto, Arial,
-    sans-serif;
-  --font-display:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI",
-    "Helvetica Neue", Roboto, Arial, sans-serif;
+  --font-sans: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
+  --font-display: "Instrument Sans", "Instrument Sans Fallback", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 
-  /*
-   * The 9-level type scale, after apple.com: headlines semibold (600) and only a
-   * little tight, sizes stepping 80 / 48 / 40 / 28 / 21 / 17, body 17px.
-   */
+  /* The 9-level type scale. Headlines are semibold and tighten as they grow. */
   --text-stat: clamp(1.75rem, 1rem + 2vw, 2.75rem);
   --text-stat--line-height: 1.05;
   --text-stat--letter-spacing: -0.03em;
   --text-stat--font-weight: 600;
-  --text-display: clamp(2.75rem, 1.6rem + 5vw, 5.25rem);
+  --text-display: clamp(2.375rem, 1.5rem + 3.6vw, 4.25rem);
   --text-display--line-height: 1.04;
-  --text-display--letter-spacing: -0.035em;
+  --text-display--letter-spacing: -0.03em;
   --text-display--font-weight: 600;
-  --text-large-title: clamp(1.875rem, 1.3rem + 2.2vw, 2.75rem);
+  --text-large-title: clamp(1.75rem, 1.35rem + 1.5vw, 2.375rem);
   --text-large-title--line-height: 1.1;
   --text-large-title--letter-spacing: -0.024em;
   --text-large-title--font-weight: 600;
-  --text-title-1: 1.75rem;
+  --text-title-1: 1.5rem;
   --text-title-1--line-height: 1.12;
   --text-title-1--letter-spacing: -0.016em;
   --text-title-1--font-weight: 600;
@@ -52,7 +72,7 @@
   --text-headline--line-height: 1.3;
   --text-headline--letter-spacing: -0.012em;
   --text-headline--font-weight: 600;
-  --text-body: 1.0625rem;
+  --text-body: 1rem;
   --text-body--line-height: 1.55;
   --text-body--letter-spacing: 0em;
   --text-footnote: 0.9375rem;
@@ -69,7 +89,7 @@
   --text-xs--line-height: 1.33;
   --text-sm: 0.9375rem;
   --text-sm--line-height: 1.47;
-  --text-base: 1.0625rem;
+  --text-base: 1rem;
   --text-base--line-height: 1.47;
   --text-lg: 1.3125rem;
   --text-lg--line-height: 1.19;
@@ -80,22 +100,15 @@
   --text-3xl: 2.5rem;
   --text-3xl--line-height: 1.1;
 
-  /*
-   * Four radii, one per role, so every component belongs to the same family:
-   *   xs 3px   bars and tiny swatches
-   *   sm 6px   things inside a surface (menu items, tags, badges)
-   *   md-xl 12px  controls: fields, chips, tiles, menus, popovers
-   *   2xl+ 18px   surfaces: cards, panels, photos, dialogs, sheets
-   *   full     buttons, avatars, switches, dots
-   */
+  /* Radii by role: 2-3 bars, 6 tags and menu items, 8 controls, 10 surfaces and photos, 12 dialogs. */
   --radius-xs: 2px;
   --radius-sm: 3px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --radius-xl: 10px;
-  --radius-2xl: 20px;
-  --radius-3xl: 28px;
-  --radius-4xl: 16px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --radius-4xl: 12px;
 
   /* Springs as CSS easings (generated from src/lib/spring.ts SPRINGS). */
   --ease-spring-snappy: linear(
@@ -242,20 +255,12 @@
   --color-ink: var(--ink);
   --color-ink-foreground: var(--ink-foreground);
   --color-on-image: var(--on-image);
-  --color-sunset: var(--sunset);
-  --color-sunset-foreground: var(--sunset-foreground);
-  --color-sunset-soft: var(--sunset-soft);
   --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-shield: var(--shield);
   --color-shield-soft: var(--shield-soft);
   --color-shield-foreground: var(--shield-foreground);
-  --color-demo: var(--demo);
-  --color-demo-soft: var(--demo-soft);
-  --color-brand-coral: var(--brand-coral);
-  --color-coral-text: var(--coral-text);
   --color-go: var(--go);
   --color-go-deep: var(--go-deep);
   --color-go-foreground: var(--go-foreground);
@@ -280,14 +285,6 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 
   --shadow-soft: var(--shadow-soft-value);
   --shadow-lift: var(--shadow-lift-value);
@@ -315,90 +312,72 @@
 }
 
 :root {
-  --radius: 12px;
+  --radius: 8px;
   color-scheme: light;
-  /* apple.com: a light-gray page (#f5f5f7), white tiles, #1d1d1f text. */
-  --background: #f7f7f5;
-  --foreground: #142b3b;
+  --background: #fafaf9;
+  --foreground: #17231f;
   --card: #ffffff;
-  --card-foreground: #142b3b;
+  --card-foreground: #17231f;
   --popover: #ffffff;
-  --popover-foreground: #142b3b;
-  /* The one accent: interactive, selected, focused. */
-  /* Brand blue (#2457E6), the logo's tile color, doubles as the interactive accent. */
-  --primary: #0f766e;
-  --primary-deep: #0b5f59;
+  --popover-foreground: #17231f;
+  /* The one accent: what you can press, what's selected, what's focused. */
+  --primary: #285b49;
+  --primary-deep: #1d4537;
   --primary-foreground: #ffffff;
-  /* Fills (#e8e8ed) for secondary controls and tracks. */
-  --secondary: #eef4f2;
-  --secondary-foreground: #142b3b;
-  --muted: #eef4f2;
-  --muted-foreground: #4a5d6b;
-  --accent: #e1ede9;
-  --accent-foreground: #142b3b;
-  --fill: rgb(20 43 59 / 0.05);
-  /* Legacy warm tokens now resolve to the accent / neutrals. */
-  --sunset: var(--primary);
-  --sunset-foreground: var(--primary-foreground);
-  --sunset-soft: #e1ede9;
-  --gold: oklch(0.7 0.12 80);
-  --gold-soft: #eef4f2;
-  --success: oklch(0.45 0.06 150);
-  --success-soft: oklch(0.93 0.03 140);
-  --shield: #4a5d6b;
-  --shield-soft: #eef4f2;
-  --shield-foreground: #f7f7f5;
-  --demo: #4a5d6b;
-  --demo-soft: #eef4f2;
-  --destructive: oklch(0.495 0.154 25);
+  --secondary: #eff2ef;
+  --secondary-foreground: #17231f;
+  --muted: #eff2ef;
+  --muted-foreground: #535f59;
+  --accent: #e7ebe8;
+  --accent-foreground: #17231f;
+  --fill: rgb(23 35 31 / 0.05);
+  --gold: #8a6510;
+  --success: #33684a;
+  --success-soft: #e3ece5;
+  --shield: #3b4843;
+  --shield-soft: #eff2ef;
+  --shield-foreground: #fafaf9;
+  --destructive: #a3283a;
   --destructive-foreground: #ffffff;
-  --destructive-soft: oklch(0.91 0.025 37);
-  /* Separators are hairlines: black at low alpha, so they sit right on any surface. */
-  --border: rgb(20 43 59 / 0.16);
-  --separator: rgb(20 43 59 / 0.12);
-  --input: rgb(20 43 59 / 0.38);
-  --ring: #0f766e;
-  /* Brand coral (#FF6B4A): the logo's destination dot. Used sparingly for "you are here / next" cues. */
-  --brand-coral: #2bb3a5;
-  /* Coral as small text (step numbers): darker so it reads at AA contrast on paper. */
-  --coral-text: #b4472a;
-  /* Solid emphasis surface (primary call to action, the balance card). */
-  --ink: #142b3b;
-  --ink-foreground: #f7f7f5;
+  --destructive-soft: #f6e6e8;
+  --border: rgb(23 35 31 / 0.16);
+  --separator: rgb(23 35 31 / 0.12);
+  --input: #858e89;
+  --ring: #285b49;
+  --ink: #17231f;
+  --ink-foreground: #fafaf9;
   --on-image: #ffffff;
 
-  /* "Go" actions (Plan trip, See the days) use the brand blue: one action color. */
   --go: var(--brand);
   --go-deep: var(--brand-deep);
   --go-foreground: var(--brand-foreground);
   --go-soft: var(--accent);
 
-  /* Travel styles: Savvy green, Comfort blue, Luxe violet. */
-  --style-budget: oklch(0.52 0.13 160);
-  --style-comfort: oklch(0.5 0.1 215);
-  --style-luxury: oklch(0.45 0.13 25);
+  --style-budget: oklch(0.5 0.09 160);
+  --style-comfort: oklch(0.5 0.09 240);
+  --style-luxury: oklch(0.45 0.1 320);
 
-  /* Trip types: each kind of trip has its own hue (the trip chip, suggestions). */
-  --trip-road: oklch(0.46 0.08 192);
-  --trip-flight: oklch(0.55 0.12 238);
-  --trip-cruise: oklch(0.45 0.1 258);
-  --trip-rail: oklch(0.5 0.14 25);
-  --trip-home: oklch(0.68 0.15 62);
+  /* Trip kinds: a hue each, for the trip chip and its icon. */
+  --trip-road: oklch(0.45 0.08 165);
+  --trip-flight: oklch(0.5 0.11 245);
+  --trip-cruise: oklch(0.46 0.09 210);
+  --trip-rail: oklch(0.46 0.1 320);
+  --trip-home: oklch(0.5 0.1 85);
 
-  /* Budget categories: one hue family per group, matched in lightness. */
-  --cat-gas: oklch(0.62 0.14 45);
-  --cat-food: oklch(0.72 0.12 80);
-  --cat-water: oklch(0.65 0.1 220);
-  --cat-accommodations: oklch(0.45 0.08 192);
-  --cat-parking: oklch(0.58 0.03 185);
-  --cat-tolls: oklch(0.5 0.1 20);
-  --cat-taxes: oklch(0.68 0.01 185);
-  --cat-activities: oklch(0.6 0.12 160);
-  --cat-misc: oklch(0.78 0.02 185);
-  --cat-transportation: oklch(0.55 0.12 235);
-  --cat-snacks: oklch(0.66 0.13 20);
-  --cat-stops: oklch(0.62 0.11 135);
-  --cat-cruise: oklch(0.56 0.11 205);
+  /* Budget categories: labels for data, never for actions. */
+  --cat-gas: oklch(0.58 0.11 80);
+  --cat-food: oklch(0.74 0.13 92);
+  --cat-water: oklch(0.68 0.08 225);
+  --cat-accommodations: oklch(0.42 0.07 168);
+  --cat-parking: oklch(0.56 0.02 170);
+  --cat-tolls: oklch(0.46 0.1 345);
+  --cat-taxes: oklch(0.68 0.01 170);
+  --cat-activities: oklch(0.6 0.1 150);
+  --cat-misc: oklch(0.78 0.012 170);
+  --cat-transportation: oklch(0.52 0.11 250);
+  --cat-snacks: oklch(0.62 0.1 330);
+  --cat-stops: oklch(0.64 0.11 125);
+  --cat-cruise: oklch(0.52 0.09 210);
 
   --chart-1: var(--cat-gas);
   --chart-2: var(--cat-accommodations);
@@ -406,119 +385,75 @@
   --chart-4: var(--cat-activities);
   --chart-5: var(--cat-water);
 
-  /* Depth is quiet: cards barely lift off the page; menus and sheets lift more. */
-  /* Tiles are flat, as on apple.com; only things that float (menus, sheets) cast a shadow. */
+  /* Only things that float (menus, sheets, the search panel) cast a shadow. */
   --shadow-soft-value: none;
-  --shadow-lift-value: 0 18px 50px -18px oklch(0 0 0 / 0.28);
-  --shadow-glow-value: 0 1px 2px oklch(0 0 0 / 0.05);
-
-  /* Materials: frosted glass for bars and menus (alpha of the base + blur). */
-  --material-base: #f7f7f5;
-  --material-thick: 0.88;
-  --material-regular: 0.74;
-  --material-thin: 0.6;
-  /* The lit top edge of glass, and the hairline under it. */
-  --specular: oklch(1 0 0 / 0);
-  --material-edge: oklch(0.21 0.02 170 / 0.12);
-
-  --sidebar: var(--background);
-  --sidebar-foreground: var(--foreground);
-  --sidebar-primary: var(--primary);
-  --sidebar-primary-foreground: var(--primary-foreground);
-  --sidebar-accent: var(--secondary);
-  --sidebar-accent-foreground: var(--secondary-foreground);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--ring);
-  --brand: #0f766e;
+  --shadow-lift-value: 0 12px 32px -12px rgb(23 35 31 / 0.25);
+  --shadow-glow-value: none;
+  --brand: #285b49;
   --brand-foreground: #ffffff;
-  --brand-deep: #0b5f59;
+  --brand-deep: #1d4537;
 }
 .dark {
   color-scheme: dark;
-  /* Near-black page, #1d1d1f tiles: Apple's dark pages, a shade off pure black. */
-  --background: #0e1f2b;
-  --foreground: #f1f4f3;
-  --card: #142b3b;
-  --card-foreground: #f1f4f3;
-  --popover: #1b3647;
-  --popover-foreground: #f1f4f3;
-  --primary: #5fcfc2;
-  --primary-deep: #8be0d6;
-  --primary-foreground: #0e1f2b;
-  --secondary: #1b3647;
-  --secondary-foreground: #f1f4f3;
-  --muted: #1b3647;
-  --muted-foreground: #a9bcc7;
-  --accent: #1f3e50;
-  --accent-foreground: #f1f4f3;
-  --fill: rgb(241 244 243 / 0.07);
-  --sunset: var(--primary);
-  --sunset-foreground: var(--primary-foreground);
-  --sunset-soft: #1f3e50;
-  --gold: oklch(0.78 0.11 80);
-  --gold-soft: #1b3647;
-  --success: oklch(0.76 0.09 150);
-  --success-soft: oklch(0.3 0.04 160);
-  --shield: #c9d6dd;
-  --shield-soft: #1b3647;
-  --shield-foreground: #0e1f2b;
-  --demo: #a9bcc7;
-  --demo-soft: #1b3647;
-  --destructive: oklch(0.662 0.162 26);
-  --destructive-foreground: #0e1f2b;
-  --destructive-soft: oklch(0.222 0.037 26);
-  --border: rgb(241 244 243 / 0.16);
-  --separator: rgb(241 244 243 / 0.11);
-  --input: rgb(241 244 243 / 0.32);
-  --ring: #5fcfc2;
-  --brand-coral: #2bb3a5;
-  --coral-text: #f0a58c;
-  --ink: #f1f4f3;
-  --ink-foreground: #0e1f2b;
-  --on-image: #ffffff;
+  --background: #101714;
+  --foreground: #eef2ef;
+  --card: #17201c;
+  --card-foreground: #eef2ef;
+  --popover: #1f2a25;
+  --popover-foreground: #eef2ef;
+  --primary: #8fc7ae;
+  --primary-deep: #b3dcc9;
+  --primary-foreground: #101714;
+  --secondary: #1f2a25;
+  --secondary-foreground: #eef2ef;
+  --muted: #1f2a25;
+  --muted-foreground: #a7b3ac;
+  --accent: #28352f;
+  --accent-foreground: #eef2ef;
+  --fill: rgb(238 242 239 / 0.07);
+  --gold: #d9b45c;
+  --success: #8cc7a1;
+  --success-soft: #1f3327;
+  --shield: #cfd8d3;
+  --shield-soft: #1f2a25;
+  --shield-foreground: #101714;
+  --destructive: #f08a98;
+  --destructive-foreground: #101714;
+  --destructive-soft: #35191f;
+  --border: rgb(238 242 239 / 0.17);
+  --separator: rgb(238 242 239 / 0.12);
+  --input: #69756f;
+  --ring: #8fc7ae;
+  --ink: #eef2ef;
+  --ink-foreground: #101714;
 
-  --go: var(--brand);
-  --go-deep: var(--brand-deep);
-  --go-foreground: var(--brand-foreground);
-  --go-soft: var(--accent);
+  --style-budget: oklch(0.76 0.09 160);
+  --style-comfort: oklch(0.76 0.09 240);
+  --style-luxury: oklch(0.76 0.1 320);
 
-  --style-budget: oklch(0.74 0.13 160);
-  --style-comfort: oklch(0.74 0.1 215);
-  --style-luxury: oklch(0.74 0.12 25);
+  --trip-road: oklch(0.76 0.09 165);
+  --trip-flight: oklch(0.76 0.1 245);
+  --trip-cruise: oklch(0.76 0.09 210);
+  --trip-rail: oklch(0.76 0.1 320);
+  --trip-home: oklch(0.8 0.11 85);
 
-  --trip-road: oklch(0.74 0.1 190);
-  --trip-flight: oklch(0.74 0.11 238);
-  --trip-cruise: oklch(0.72 0.11 258);
-  --trip-rail: oklch(0.74 0.12 25);
-  --trip-home: oklch(0.8 0.13 70);
+  --cat-gas: oklch(0.72 0.11 80);
+  --cat-food: oklch(0.83 0.12 92);
+  --cat-water: oklch(0.76 0.08 225);
+  --cat-accommodations: oklch(0.68 0.08 168);
+  --cat-parking: oklch(0.64 0.02 170);
+  --cat-tolls: oklch(0.7 0.1 345);
+  --cat-taxes: oklch(0.6 0.01 170);
+  --cat-activities: oklch(0.74 0.11 150);
+  --cat-misc: oklch(0.5 0.012 170);
+  --cat-transportation: oklch(0.7 0.1 250);
+  --cat-snacks: oklch(0.74 0.1 330);
+  --cat-stops: oklch(0.76 0.11 125);
+  --cat-cruise: oklch(0.72 0.09 210);
 
-  --cat-gas: oklch(0.72 0.13 45);
-  --cat-food: oklch(0.8 0.11 78);
-  --cat-water: oklch(0.74 0.09 220);
-  --cat-accommodations: oklch(0.7 0.09 192);
-  --cat-parking: oklch(0.66 0.03 185);
-  --cat-tolls: oklch(0.72 0.1 20);
-  --cat-taxes: oklch(0.6 0.01 185);
-  --cat-activities: oklch(0.72 0.12 160);
-  --cat-misc: oklch(0.5 0.01 185);
-  --cat-transportation: oklch(0.7 0.11 235);
-  --cat-snacks: oklch(0.74 0.12 20);
-  --cat-stops: oklch(0.74 0.1 135);
-  --cat-cruise: oklch(0.72 0.1 205);
-
-  --shadow-soft-value: none;
-  --shadow-lift-value: 0 22px 60px -20px oklch(0 0 0 / 0.7);
-  --shadow-glow-value: none;
-
-  --material-base: #0e1f2b;
-  --material-thick: 0.86;
-  --material-regular: 0.72;
-  --material-thin: 0.58;
-  --specular: oklch(1 0 0 / 0);
-  --material-edge: rgb(241 244 243 / 0.11);
-  --brand: #0f766e;
-  --brand-foreground: #ffffff;
-  --brand-deep: #0b5f59;
+  --shadow-lift-value: 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  --brand: #2f6f59;
+  --brand-deep: #3a7a64;
 }
 
 @layer base {
@@ -623,10 +558,25 @@
   font-family: var(--font-display);
 }
 
-/* A tile, after apple.com: a flat fill that sits on the page tone, generous corners, no outline. */
+/* A surface: white paper inside a hairline. */
 @utility surface-card {
   background-color: var(--color-card);
+  border: 1px solid var(--color-separator);
   border-radius: var(--radius-2xl);
+}
+
+/* A statement row: what it is on the left, the amount on the right, a hairline between rows. */
+@utility ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+  border-top: 1px solid var(--color-separator);
+  & > :last-child {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
 }
 
 /* A full-width band of the card color (the closing call to action, sections that change tone). */
@@ -634,7 +584,7 @@
   background-color: var(--color-card);
 }
 
-/* Mono micro label with no rule (table heads, key-value keys). */
+/* Small sentence-case label (table heads, key-value keys). */
 @utility label-mono {
   font-size: var(--text-caption);
   line-height: 1.3;
@@ -661,12 +611,12 @@
   }
 }
 
-/* Titles: the system face, semibold, tightened as it grows. <em> is plain: no colored last word. */
+/* Titles: semibold, tightened as they grow. <em> is plain: no colored last word. */
 @utility title-display {
   font-family: var(--font-display);
   --tw-font-weight: 600;
   font-weight: 600;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.02em;
   text-wrap: balance;
   & em {
     font-style: normal;
@@ -677,85 +627,21 @@
 /* Amounts that matter: bold with tabular figures. */
 @utility money-display {
   font-family: var(--font-sans);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-/*
- * Materials: frosted glass over content (bars, menus, popovers, sheets). The base
- * color at partial alpha, blurred and saturated, a lit top edge and a hairline.
- * Browsers without backdrop-filter get the base color opaque, so text stays legible.
- */
-@utility material-thick {
-  background-color: color-mix(
-    in oklab,
-    var(--material-base) calc(var(--material-thick) * 100%),
-    transparent
-  );
-  @apply backdrop-blur-[30px] backdrop-saturate-[180%];
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--material-base);
-  }
+/* Bars over content: solid paper, a hairline only once content is under them. */
+@utility bar {
+  background-color: var(--color-background);
 }
-@utility material-regular {
-  background-color: color-mix(
-    in oklab,
-    var(--material-base) calc(var(--material-regular) * 100%),
-    transparent
-  );
-  @apply backdrop-blur-[20px] backdrop-saturate-[180%];
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--material-base);
-  }
-}
-@utility material-thin {
-  background-color: color-mix(
-    in oklab,
-    var(--material-base) calc(var(--material-thin) * 100%),
-    transparent
-  );
-  @apply backdrop-blur-[14px] backdrop-saturate-[160%];
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--material-base);
-  }
-}
-/* The lit edge of glass: a 1px highlight inside the top edge plus a hairline outline. */
-@utility specular {
-  box-shadow:
-    inset 0 1px 0 0 var(--specular),
-    0 0 0 0.5px var(--material-edge);
-}
-
-/* Menus, popovers, dropdowns: thick glass that floats (lit edge, hairline, lifted shadow). */
+/* Menus, popovers and dialogs: a solid surface with a hairline that floats. */
 @utility floating {
-  background-color: color-mix(
-    in oklab,
-    var(--material-base) calc(var(--material-thick) * 100%),
-    transparent
-  );
-  @apply backdrop-blur-[30px] backdrop-saturate-[180%];
-  box-shadow:
-    inset 0 1px 0 0 var(--specular),
-    0 0 0 0.5px var(--material-edge),
-    var(--shadow-lift-value);
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--material-base);
-  }
-}
-
-/* Bars over content (header, phone tab bar): the regular material. */
-@utility glass {
-  background-color: color-mix(
-    in oklab,
-    var(--material-base) calc(var(--material-regular) * 100%),
-    transparent
-  );
-  @apply backdrop-blur-[20px] backdrop-saturate-[180%];
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    background-color: var(--material-base);
-  }
+  background-color: var(--color-popover);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lift-value);
 }
 
 /* ---------- Layout: 8px spacing, 12-column grid ---------- */
@@ -836,7 +722,6 @@
   }
 }
 
-/* The phone menu's links drop in one after another, as on apple.com. */
 /*
  * The phone menu enters and leaves along the same path: links drop in one after
  * another, and rise back out together. Transitions, not keyframes, so tapping the
@@ -967,47 +852,20 @@
 }
 
 /* ---------- Brand mark motion ---------- */
-/* The mark's parts are animated in SVG user space around their own centers. */
-.logo-mark .logo-tile,
-.logo-mark .logo-origin,
-.logo-mark .logo-dest,
-.logo-mark .logo-ripple {
-  transform-box: fill-box;
-  transform-origin: center;
+/* Loading: the two blazes take turns. */
+.logo-mark.is-loading .blaze {
+  animation: blaze 1.2s ease-in-out infinite;
 }
-.logo-mark .logo-ripple {
-  opacity: 0;
+.logo-mark.is-loading .blaze + .blaze {
+  animation-delay: 0.6s;
 }
-
-/* Loading: the route keeps re-drawing toward the destination. */
-.logo-mark.is-loading .logo-route {
-  stroke-dasharray: 100 120;
-  animation: logo-loop 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-}
-.logo-mark.is-loading .logo-ripple {
-  animation: logo-ripple 1.6s var(--ease-out-quint) 0.7s infinite;
-}
-@keyframes logo-loop {
-  0% {
-    stroke-dashoffset: 100;
-  }
-  55%,
-  80% {
-    stroke-dashoffset: 0;
-  }
+@keyframes blaze {
+  0%,
   100% {
-    stroke-dashoffset: -100;
+    opacity: 1;
   }
-}
-
-@keyframes logo-ripple {
-  from {
-    opacity: 0.9;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.8);
+  50% {
+    opacity: 0.25;
   }
 }
 
@@ -1066,43 +924,17 @@
 }
 
 /* ---------- Accessibility settings ---------- */
-/* Reduce transparency: glass becomes a solid surface, nothing shows through. */
-@media (prefers-reduced-transparency: reduce) {
-  .material-thick,
-  .material-regular,
-  .material-thin,
-  .floating,
-  .glass {
-    background-color: var(--material-base) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-}
-
-/* Increase contrast: solid surfaces with a defined edge, darker secondary text. */
+/* Increase contrast: darker secondary text and defined edges. */
 @media (prefers-contrast: more) {
   :root {
-    --muted-foreground: oklch(0.38 0.007 286);
-    --separator: oklch(0.218 0.004 286 / 0.35);
-    --material-edge: oklch(0.218 0.004 286 / 0.5);
+    --muted-foreground: #35403b;
+    --separator: rgb(23 35 31 / 0.45);
+    --border: rgb(23 35 31 / 0.6);
   }
   .dark {
-    --muted-foreground: oklch(0.85 0.008 286);
-    --separator: oklch(1 0 0 / 0.35);
-    --material-edge: oklch(1 0 0 / 0.5);
-  }
-  .material-thick,
-  .material-regular,
-  .material-thin,
-  .floating,
-  .glass {
-    background-color: var(--material-base) !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    outline: 1px solid var(--material-edge);
-  }
-  .surface-card {
-    outline: 1px solid var(--separator);
+    --muted-foreground: #d3dcd7;
+    --separator: rgb(238 242 239 / 0.45);
+    --border: rgb(238 242 239 / 0.6);
   }
 }
 
@@ -1271,29 +1103,9 @@
   font-size: clamp(7rem, 28vw, 20rem);
   line-height: 0.85;
   letter-spacing: -0.06em;
-  color: color-mix(in oklab, var(--primary) 78%, var(--background));
+  color: var(--foreground);
 }
 
-/* The scroll-progress line at the top edge of the nav (only where scroll-driven animation exists). */
-.nav-progress {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: var(--primary);
-  transform-origin: left center;
-  scale: 0 1;
-}
-@supports (animation-timeline: scroll()) {
-  .nav-progress {
-    animation: progress linear both;
-    animation-timeline: scroll(root);
-  }
-  @keyframes progress {
-    to {
-      scale: 1 1;
-    }
-  }
-}
 /* A nav link's underline draws in from the left on hover and stays on the current page. */
 .nav-link {
   position: relative;

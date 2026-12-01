@@ -136,6 +136,32 @@ describe("what the traveler added survives changes", () => {
     has(currentTrip());
   });
 
+  it("an edit keeps custom amounts, edited inputs and the plan unless they no longer apply", () => {
+    const setup = { ...sampleSetup(), budgetAuto: false, totalBudget: 5000, emergencyFund: 0 };
+    tripActions.startTrip(setup);
+    tripActions.setOverride("food", 321);
+    tripActions.setInput("nightlyRate", 77);
+    const before = currentTrip();
+    // Only the budget changes: everything else is the same object.
+    tripActions.updateTrip({ ...before.setup, totalBudget: 4000, emergencyFund: 0 });
+    const t = currentTrip();
+    expect(t.setup.totalBudget).toBe(4000);
+    expect(t.emergencyFund).toBe(0);
+    expect(t.overrides.food).toBe(321);
+    expect(t.inputs.nightlyRate).toBe(77);
+    expect(t.itinerary).toBe(before.itinerary);
+    // Another place: its own rates and days, the typed amount still the traveler's.
+    tripActions.updateTrip({
+      ...t.setup,
+      destinationId: "custom",
+      customDestination: "Rome, Italy",
+    });
+    expect(currentTrip().overrides.food).toBe(321);
+    expect(currentTrip().inputs.nightlyRate).not.toBe(77);
+    expect(currentTrip().itinerary).not.toBe(before.itinerary);
+    expect(currentTrip().setup.totalBudget).toBe(4000);
+  });
+
   it("starting another trip can be undone", () => {
     tripActions.startTrip({ ...sampleSetup(), travelers: 7 });
     expect(currentTrip().setup.travelers).toBe(7);

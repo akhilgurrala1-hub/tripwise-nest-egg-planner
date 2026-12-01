@@ -17,6 +17,7 @@ import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ItineraryRouteImport } from './routes/itinerary'
 import { Route as JoinRouteImport } from './routes/join'
+import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoadTripRouteImport } from './routes/road-trip'
@@ -65,6 +66,11 @@ const ItineraryRoute = ItineraryRouteImport.update({
 const JoinRoute = JoinRouteImport.update({
   id: '/join',
   path: '/join',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/road-trip': typeof RoadTripRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/road-trip': typeof RoadTripRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/itinerary': typeof ItineraryRoute
   '/join': typeof JoinRoute
+  '/plan': typeof PlanRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
   '/road-trip': typeof RoadTripRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/itinerary'
     | '/join'
+    | '/plan'
     | '/privacy'
     | '/reset-password'
     | '/road-trip'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/itinerary'
     | '/join'
+    | '/plan'
     | '/privacy'
     | '/reset-password'
     | '/road-trip'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/itinerary'
     | '/join'
+    | '/plan'
     | '/privacy'
     | '/reset-password'
     | '/road-trip'
@@ -248,6 +260,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   ItineraryRoute: typeof ItineraryRoute
   JoinRoute: typeof JoinRoute
+  PlanRoute: typeof PlanRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RoadTripRoute: typeof RoadTripRoute
@@ -312,6 +325,13 @@ declare module '@tanstack/react-router' {
       path: '/join'
       fullPath: '/join'
       preLoaderRoute: typeof JoinRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -413,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   ItineraryRoute: ItineraryRoute,
   JoinRoute: JoinRoute,
+  PlanRoute: PlanRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RoadTripRoute: RoadTripRoute,

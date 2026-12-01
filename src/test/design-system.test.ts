@@ -97,12 +97,12 @@ describe("surfaces", () => {
     expect(find(/\bbg-gradient-to-\w+|\bbg-linear-to-\w+|linear-gradient\(/g)).toEqual([]);
   });
 
-  it("draws buttons as pills, the brand's shape (fields and surfaces stay rectangular)", () => {
-    const button = SOURCES.find((f) => f.path.endsWith("components/ui/button.tsx"));
-    expect(button).toBeDefined();
-    expect(button!.text).toMatch(/\brounded-full\b/);
-    const input = SOURCES.find((f) => f.path.endsWith("components/ui/input.tsx"));
-    expect(input!.text).not.toMatch(/\brounded-full\b/);
+  it("buttons and fields share one 8px corner; nothing is a pill", () => {
+    const ui = (f: string) => SOURCES.find((x) => x.path.endsWith(`components/ui/${f}.tsx`))!.text;
+    expect(ui("button")).toMatch(/\brounded-lg\b/);
+    expect(ui("button")).not.toMatch(/\brounded-full\b/);
+    // rounded-full is left for dots, bars, knobs and map pins, never for something with text padding.
+    expect(find(/rounded-full[^"]*\bpx-[2-9]|\bpx-[2-9][^"]*rounded-full/g)).toEqual([]);
   });
 
   it("rounds corners from the four-radius scale only, never by hand", () => {
@@ -126,15 +126,59 @@ describe("surfaces", () => {
     expect(find(/rounded-md border bg-popover/g)).toEqual([]);
   });
 
-  it("glass turns solid for Reduce Transparency and Increase Contrast", () => {
+  it("no glass: bars and menus are solid", () => {
+    expect(find(/\bbackdrop-blur|\bmaterial-|\bglass\b/g)).toEqual([]);
+    expect(readFileSync(join(SRC, "styles.css"), "utf8")).not.toMatch(
+      /backdrop-filter|backdrop-blur/,
+    );
+  });
+
+  it("increased contrast gets darker text and defined edges", () => {
     const css = readFileSync(join(SRC, "styles.css"), "utf8");
-    for (const query of ["prefers-reduced-transparency: reduce", "prefers-contrast: more"]) {
-      const at = css.indexOf(`@media (${query})`);
-      expect(at, `no @media (${query}) block`).toBeGreaterThan(-1);
-      const block = css.slice(at, css.indexOf("\n}\n", at));
-      for (const material of [".material-thick", ".material-regular", ".floating"])
-        expect(block, `${material} under ${query}`).toContain(material);
-      expect(block).toContain("backdrop-filter: none");
+    expect(css).toMatch(
+      /prefers-contrast: more[\s\S]{0,200}--muted-foreground[\s\S]{0,120}--border/,
+    );
+  });
+
+  it("text and control colors meet WCAG AA in both themes", () => {
+    const css = readFileSync(join(SRC, "styles.css"), "utf8");
+    const block = (from: string) => {
+      const at = css.indexOf(from);
+      return css.slice(at, css.indexOf("\n}\n", at));
+    };
+    const light = block(":root {\n  --radius: 8px");
+    const dark = block(".dark {\n  color-scheme: dark");
+    const read = (theme: string, name: string) =>
+      (theme.match(new RegExp(`--${name}: (#[0-9a-f]{6});`)) ??
+        light.match(new RegExp(`--${name}: (#[0-9a-f]{6});`)))![1]!;
+    const lum = (hex: string) => {
+      const [r, g, b] = [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [
+        number,
+        number,
+        number,
+      ];
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ratio = (a: string, b: string) => {
+      const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p) as [number, number];
+      return (x + 0.05) / (y + 0.05);
+    };
+    for (const t of [light, dark]) {
+      for (const surface of ["background", "card", "popover", "secondary", "accent"])
+        for (const text of ["foreground", "muted-foreground", "primary", "destructive", "success"])
+          expect(ratio(read(t, text), read(t, surface)), `${text} on ${surface}`).toBeGreaterThan(
+            4.5,
+          );
+      for (const [text, fill] of [
+        ["brand-foreground", "brand"],
+        ["brand-foreground", "brand-deep"],
+        ["destructive-foreground", "destructive"],
+        ["ink-foreground", "ink"],
+      ] as const)
+        expect(ratio(read(t, text), read(t, fill)), `${text} on ${fill}`).toBeGreaterThan(4.5);
+      expect(ratio(read(t, "input"), read(t, "card")), "field edge").toBeGreaterThan(3);
     }
   });
 });
@@ -185,24 +229,28 @@ describe("no template tells", () => {
     ).toEqual([]);
   });
 
-  it("coral stays in the logo and the route art; the UI has one brand color", () => {
-    const art = (p: string) => /Logo\.tsx$|Illustrations\.tsx$/.test(p);
-    expect(
-      find(/\b(?:text|bg|border|ring|fill|stroke)-(?:brand-coral|coral-text)\b/g, art),
-    ).toEqual([]);
+  it("no coral anywhere: not in tokens, art or data hues", () => {
+    const css = readFileSync(join(SRC, "styles.css"), "utf8");
+    expect(css).not.toMatch(/coral|sunset/i);
+    expect(find(/\b(?:coral|sunset)-|brand-coral|coral-text|#E0501A|#FF6B4A/gi)).toEqual([]);
+    // Coral in oklch: a light, saturated orange-red hue.
+    for (const m of css.matchAll(/oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/g)) {
+      const [l, c, h] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      expect(l > 0.55 && c > 0.07 && h > 15 && h < 60, m[0]).toBe(false);
+    }
   });
 
   it("photos go through Photo (loading placeholder, fade-in, fallback), never a bare img", () => {
     expect(find(/<img\b/g, (p) => p.endsWith("Photo.tsx"))).toEqual([]);
   });
 
-  it("uses the system face, with no web fonts to download, no serif and no mono labels", () => {
+  it("one self-hosted face with a measured fallback, and no uppercase tracked labels", () => {
     const css = readFileSync(join(SRC, "styles.css"), "utf8");
     const stack = (name: string) => css.match(new RegExp(`--font-${name}:([^;]+);`))?.[1] ?? "";
-    expect(stack("sans")).toMatch(/^\s*-apple-system/);
-    expect(stack("display")).toMatch(/^\s*-apple-system/);
-    expect(css).not.toMatch(/@fontsource|fraunces|jetbrains|inter variable|figtree|bricolage/i);
-    // Small labels are plain sentence case: no uppercase, tracked-out caps.
+    expect(stack("sans")).toMatch(/^\s*"Instrument Sans", "Instrument Sans Fallback"/);
+    expect(stack("display")).toBe(stack("sans"));
+    expect(css).toContain("size-adjust");
+    expect(css).not.toMatch(/@fontsource|fraunces|jetbrains|figtree|bricolage/i);
     expect(css.match(/@utility label-mono \{[^}]*\}/)?.[0] ?? "").not.toMatch(/uppercase/);
   });
 

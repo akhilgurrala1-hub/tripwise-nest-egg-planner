@@ -191,7 +191,9 @@ function TripsPage() {
               title="No saved trips yet"
               action={
                 <Button asChild variant="go" size="sm">
-                  <Link to="/">Plan a trip</Link>
+                  <Link to="/plan" search={{}}>
+                    Plan a trip
+                  </Link>
                 </Button>
               }
             >
