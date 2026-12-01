@@ -189,9 +189,10 @@ function PrivacyPage() {
       <Section title="9. Security">
         <p>
           Connections are encrypted (HTTPS), each account can only read its own records, services
-          that cost money require sign-in and are rate limited, and API keys stay on the server. No
-          system is perfectly secure; if we learn of a breach affecting your data, we&rsquo;ll tell
-          you by email.
+          that cost money require sign-in and are limited with short-lived counters (a scrambled
+          account identifier and a number, removed after about two days), and API keys stay on the
+          server. No system is perfectly secure; if we learn of a breach affecting your data,
+          we&rsquo;ll tell you by email.
         </p>
       </Section>
 

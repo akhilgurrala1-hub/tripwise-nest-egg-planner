@@ -1,66 +1,23 @@
-> **Superseded in part (2026-11-11):** the owner asked for a more readable look. Waypoint now uses Inter only, light by default, bold headlines, sentence-case labels, 12px corners and small photo thumbnails. The notes below describe the earlier editorial system.
+# Design language
 
-# Waypoint design language
+Waypoint's promise is knowing what a trip costs before you go, so the product looks like a well-kept statement: clear rows, aligned figures, nothing that competes with the numbers. The wordmark and mark (a double blaze, the painted trail sign for "turn ahead") say guidance without a map pin, compass or plane.
 
-Waypoint wears the language of the owner's own site, [argcoresolutions.com](https://argcoresolutions.com),
-with the craft of apple.com: sharp type, hairlines, restraint, and motion that earns its place.
-Tokens live in `src/styles.css`; `src/test/design-system.test.ts` enforces the rules below.
-(`hig.md` is the history of the earlier Apple-style system this one replaced.)
+| | Light | Dark |
+|---|---|---|
+| Canvas / surface | `#fafaf9` / `#ffffff` | `#101714` / `#17201c` |
+| Text / quiet text | `#17231f` / `#535f59` | `#f2f5f3` family / `#a7b3ac` |
+| Accent text / filled button | `#285b49` | `#8fc7ae` / `#2f6f59` |
+| Field edge | `#858e89` | `#69756f` |
+| Destructive | `#a3283a` | `#f08a98` |
 
-## Principles
+Every text pair is at least 4.5:1 and field edges 3:1 (computed in `src/test/design-system.test.ts`).
 
-1. **The trip is the product.** Every screen answers what it costs and what to do next.
-2. **Say it once.** A fact, label or note appears in one place.
-3. **Honest copy.** Only what the app really does: no invented metrics, quotes, customers or testimonials. Estimates are labeled, unpublished prices say "not listed".
-4. **Works signed out, on any screen,** from a 320px phone to a wide desktop, in dark and light.
-5. **Editorial restraint.** One accent, one signature moment per screen, hairlines instead of boxes.
+- **Type**: Instrument Sans, self-hosted, tabular figures for money.
+- **Shape**: 8px controls, 10px surfaces, 12px dialogs. Hairlines before boxes. No pills, glass or gradients.
+- **Action**: one filled button per decision. Everything else is outlined or a link.
+- **Color**: green means "Waypoint action or selected". Trip types and budget categories keep data hues. No coral or orange.
+- **Photography**: real places, credited. The home photo is the Linn Cove Viaduct (Ashley Knedler, CC0).
+- **States**: loading holds the final shape, empty says what will appear, errors say what to do, offline keeps the plan usable.
+- **Words**: plain, sentence case, no em dashes. Estimates are called estimates.
 
-## Color
-
-| Role                      | Dark (default)           | Light                 |
-| ------------------------- | ------------------------ | --------------------- |
-| Ground                    | `#08100d`                | `#f5f1e8` cream paper |
-| Card                      | `#0c1411`                | `#fbf8f1`             |
-| Raised                    | `#101816`                | `#ece6d8`             |
-| Ink                       | `#f5f1e8`                | `#0c1411`             |
-| Muted text                | `#958f82` (AA on raised) | `#5f5a4f`             |
-| Hairline                  | cream at 8 to 12%        | ink at 10 to 14%      |
-| Button fill               | emerald `#1f7a5a`        | emerald `#1f7a5a`     |
-| Accent text, links, focus | `#2fa074`                | `#155440`             |
-
-Emerald is the only accent. No gradients, no glows. Data colors (`--trip-*`, `--cat-*`) stay for charts and chips.
-
-## Type
-
-- **Fraunces** (display): light 300, optical size on. `<em>` inside a title is the one italic emerald word. Amounts use it too (`money-display`).
-- **Inter** (text and controls), 400 and 500.
-- **JetBrains Mono** (labels): small uppercase, tracked. `label-mono` has none.
-- Scale: display 52 to 128px, page title 40 to 76, title 30 and 24, headline 19, body 17, footnote 14, caption 12 (the smallest).
-- Fonts are self-hosted, the four above-the-fold files are preloaded, and metric-matched fallbacks stop the swap shifting layout.
-
-## Shape and space
-
-- Buttons are **pills**: one emerald primary per screen, outlined hairline pills for the rest.
-- Fields are 8px; surfaces and photos are 4px. Radii come from the token scale.
-- 8px spacing grid. Content is up to 1328px with 24, 32 and 48px side padding.
-
-## Frame
-
-- From 1024px: a sticky translucent top nav (logo with the mono tagline, sections, Spending, theme, account, "Plan a trip"), a scroll-progress line and underlines that draw in. Below: a slim top bar and a bottom tab bar.
-- Pages open with the title with its last word italic emerald, the trip bar and the page's actions.
-- The footer is the brand as a huge light wordmark over a mono legal row.
-
-## Motion
-
-- One authored moment per screen. The hero's words rise in once; everything that holds content back is under a second.
-- Entrance animations play only in the first seconds of a visit, then never replay when you open a tab.
-- Nothing moves because the page scrolled (the taste skill bans scroll-linked reveals); only the nav progress line follows scroll. Bars grow, the main number counts up once, the FAQ opens with a height animation, the marquee drifts slowly and has a Pause button.
-- Exponential ease-out or the spring tokens. No bounce, no cursor effects, no scroll hijacking. Everything is off for reduced motion.
-
-## Voice
-
-Plain, specific, short. Headlines name the thing. Buttons are a verb and an object. No em dashes in the UI, no buzzwords, no fake urgency.
-
-## Detector
-
-`npx impeccable detect http://localhost:PORT/<page>` is clean except one rule the owner's brand pins on purpose, ignored in `.impeccable/config.json`: `italic-serif-display` (the italic emerald word).
+Evidence used: NN/g, "Show Prices for Common Scenarios" (representative priced cases help when pricing is complicated) and NN/g, "The Custodial Era of UX" (guardrails over generic AI output).
