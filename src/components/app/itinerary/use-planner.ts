@@ -430,7 +430,6 @@ export function usePlanner() {
         const bad = batch.find((r) => !r.ok);
         if (bad && !bad.ok) {
           toast.error(bad.error, {
-            ...(bad.detail ? { description: `Details: ${bad.detail}` } : {}),
             action: { label: "Try again", onClick: () => planWithAi(rawInstructions, scope) },
           });
           return;

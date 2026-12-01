@@ -23,7 +23,8 @@ export function plainDashes(text: string): string {
 }
 
 const clip = (s: unknown, n: number) => {
-  const t = plainDashes(String(s ?? ""))
+  // Links only ever come from real sources, never from the model's text.
+  const t = plainDashes(String(s ?? "").replace(/\b(?:https?:\/\/|www\.)\S+/gi, ""))
     .replace(/\s+/g, " ")
     .trim();
   return t.length > n ? `${t.slice(0, n - 1).trimEnd()}…` : t;

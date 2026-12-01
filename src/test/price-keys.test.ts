@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkPriceKeys, priceKey } from "@/lib/prices/keys.server";
+import { checkPriceKeys, publicKeyCheck, priceKey } from "@/lib/prices/keys.server";
 
 describe("finding the price services' keys", () => {
   it("reads the documented names", () => {
@@ -58,4 +58,14 @@ describe("testing the connection", () => {
     expect(checks.map((c) => c.status)).toEqual(["rejected", "missing"]);
     expect(JSON.stringify(checks)).not.toContain("bad");
   });
+});
+
+it("visitors never see secret names or what is left of a plan", () => {
+  const c = publicKeyCheck({
+    service: "serpapi",
+    name: "SERPAPI_API_KEY",
+    status: "ok",
+    detail: "Free Plan · 243 searches left this month",
+  });
+  expect(JSON.stringify(c)).not.toMatch(/API_KEY|243|Free Plan/);
 });

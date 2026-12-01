@@ -142,9 +142,7 @@ export function TripAssistant({
   const [state, setState] = useState<Saved>({ turns: [], draft: null, pending: "" });
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<{ message: string; retry: string; detail?: string } | null>(
-    null,
-  );
+  const [error, setError] = useState<{ message: string; retry: string } | null>(null);
   const controller = useRef<AbortController | null>(null);
   const threadEnd = useRef<HTMLDivElement>(null);
   const loaded = useRef(false);
@@ -253,8 +251,8 @@ export function TripAssistant({
         },
       });
       if (!res.ok) {
-        // The trip still moves forward: Waypoint answers, and the reason is kept for reporting.
-        setError(res.detail ? { message: res.error, retry: content, detail: res.detail } : null);
+        // The trip still moves forward: Waypoint answers, and the reason is in its note.
+        setError({ message: res.error, retry: content });
         fallback(res.error);
         return;
       }
@@ -421,14 +419,7 @@ export function TripAssistant({
           role="alert"
           className="flex items-center justify-between gap-4 border-t border-border px-4 py-2 text-sm text-destructive"
         >
-          <span className="min-w-0">
-            {error.message}
-            {error.detail && (
-              <span className="mt-1 block text-xs break-words text-muted-foreground">
-                Details: {error.detail}
-              </span>
-            )}
-          </span>
+          <span className="min-w-0">{error.message}</span>
           <Button size="sm" variant="outline" onClick={() => send(error.retry)}>
             Try again
           </Button>

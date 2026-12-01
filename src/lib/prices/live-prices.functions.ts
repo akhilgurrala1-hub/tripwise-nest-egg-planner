@@ -65,8 +65,8 @@ export const getLivePriceStatus = createServerFn({ method: "GET" }).handler(asyn
 });
 
 /**
- * Signed-in only: asks each price service whether its key works, and which secret
- * name it was found under (names only, never the keys). Uses no searches.
+ * Signed-in only: asks each price service whether it works (never the keys; secret
+ * names and plan details only in local development). Uses no searches.
  */
 export const testPriceKeys = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -74,6 +74,8 @@ export const testPriceKeys = createServerFn({ method: "POST" })
     const { takeRate } = await import("../rate-limit.server");
     const limited = await takeRate(context, "keyTest");
     if (limited) throw new Error(limited);
-    const { checkPriceKeys } = await import("./keys.server");
-    return checkPriceKeys();
+    const { checkPriceKeys, publicKeyCheck } = await import("./keys.server");
+    const checks = await checkPriceKeys();
+    // Visitors only learn whether prices work; names, plans and what's left are the owner's.
+    return import.meta.env.DEV ? checks : checks.map(publicKeyCheck);
   });

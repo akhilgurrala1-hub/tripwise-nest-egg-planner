@@ -120,3 +120,11 @@ export async function checkPriceKeys(
     ),
   ]);
 }
+
+/** A check without the secret's name, the plan or what's left of it. */
+export const publicKeyCheck = (c: KeyCheck): KeyCheck => ({
+  service: c.service,
+  name: null,
+  status: c.status,
+  detail: c.status === "ok" ? "Connected" : "Not available right now",
+});

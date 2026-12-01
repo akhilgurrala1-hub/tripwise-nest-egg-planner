@@ -9,14 +9,21 @@ import { cn } from "@/lib/utils";
 type Check = Awaited<ReturnType<typeof testPriceKeys>>[number];
 
 const SERVICE = {
-  serpapi: { label: "Flights & hotels (SerpApi)", secret: "SERPAPI_API_KEY", site: "serpapi.com" },
-  eia: { label: "Gas prices (U.S. EIA)", secret: "EIA_API_KEY", site: "eia.gov/opendata" },
+  serpapi: {
+    label: "Flights & hotels (SerpApi)",
+    secret: import.meta.env.DEV ? "SERPAPI_API_KEY" : "",
+    site: "serpapi.com",
+  },
+  eia: {
+    label: "Gas prices (U.S. EIA)",
+    secret: import.meta.env.DEV ? "EIA_API_KEY" : "",
+    site: "eia.gov/opendata",
+  },
 } as const;
 
 /**
  * Setup help for live prices, plus a test that asks each service whether its key
- * works (uses no searches). Shows which secret name a key was found under, never
- * the key itself.
+ * works (uses no searches). Secret names appear only in local development.
  */
 export function PriceKeyCheck({
   connected,
@@ -96,7 +103,7 @@ export function PriceKeyCheck({
                     )}
                     <span>
                       <span className="font-medium text-foreground">{s.label}:</span>{" "}
-                      {c.status === "missing"
+                      {import.meta.env.DEV && c.status === "missing"
                         ? `no key found. Add a secret named ${s.secret}.`
                         : `${c.detail}${c.name && c.name !== s.secret ? ` (found as ${c.name})` : ""}`}
                     </span>
